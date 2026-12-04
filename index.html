@@ -6,7 +6,7 @@
 <title>표정 오락실 — Mood Arcade</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -45,6 +45,9 @@ h1,h2,h3{margin:0}
 .settings input[type=password]{width:260px}
 .check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--ink2);cursor:pointer}
 .settings small{color:var(--muted);flex-basis:100%;font-size:12.5px}
+.settings .br{flex-basis:100%;height:0}
+.settings .klabel{width:150px}
+.settings input[type=password]{width:300px}
 
 /* ── 탭 ── */
 .tabsbar{position:sticky;top:0;z-index:20;background:rgba(247,244,238,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -109,7 +112,7 @@ select.btn{max-width:240px}
 .aus div{background:var(--soft);border-radius:10px;padding:6px 4px;color:var(--muted)}
 .aus b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
 .russell{display:grid;grid-template-columns:240px 1fr;gap:18px;align-items:center}
-.russell canvas{width:240px;height:240px;border-radius:14px;border:1px solid var(--line);background:#fff}
+.russell canvas{width:240px;height:240px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
 .vabox{display:grid;gap:12px}
 .quad b{display:block;font-size:17px;font-weight:800}
 .quad small{color:var(--muted);font-size:12.5px;line-height:1.45;display:block}
@@ -124,6 +127,38 @@ select.btn{max-width:240px}
 .gocta small{display:block;color:rgba(255,255,255,.65);font-size:12.5px}
 .gocta b{font-size:18px}
 .gocta .arr{margin-left:auto;font-size:15px;font-weight:700;color:rgba(255,255,255,.8);white-space:nowrap}
+
+.screen .tag.q{top:48px;font-weight:700}
+.screen .tag.q.good{background:rgba(34,176,125,.8)}
+.screen .tag.q.bad{background:rgba(255,107,74,.92)}
+.guide{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(360px,80%);background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-radius:18px;padding:14px 18px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);display:grid;gap:4px;justify-items:center}
+.guide .gmode{font-size:12px;font-weight:700;color:var(--muted)}
+.guide .gemo{font-size:46px;line-height:1.1}
+.guide b{font-size:19px;font-weight:800}
+.guide small{font-size:13px;color:var(--ink2)}
+.guide .gbar{width:100%;height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.guide .gbar i{display:block;height:100%;width:0;background:var(--sun);border-radius:99px}
+.guide .gbar i.rec{background:var(--tomato)}
+.guide .gstate{font-size:13.5px;font-weight:700}
+.profline{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.linkbtn{border:0;background:none;color:var(--tomato);font-weight:700;padding:0 4px;text-decoration:underline}
+.protos{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.proto{background:var(--soft);border-radius:14px;padding:12px;text-align:center}
+.proto span{font-size:28px;display:block}
+.proto b{display:block;font-size:15px}
+.proto small{display:block;font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:4px}
+.proto.weak{opacity:.55}
+.score{text-align:right}
+.score b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.score small{color:var(--muted);font-size:12.5px}
+.ttable{width:100%;border-collapse:collapse;font-size:14px}
+.ttable th{font-size:12.5px;color:var(--muted);text-align:left;font-weight:700;padding:8px;border-bottom:1px solid var(--line)}
+.ttable td{padding:9px 8px;border-bottom:1px solid var(--line)}
+.ttable tr.no td:nth-child(2){color:#c4302b;font-weight:700}
+.hbar{display:inline-block;width:70px;height:7px;border-radius:99px;background:var(--soft);overflow:hidden;vertical-align:middle;margin-right:8px}
+.hbar i{display:block;height:100%;background:var(--mint)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ── 2. 게임 ── */
 .rechero{display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:32px;align-items:center;margin-bottom:28px;background:linear-gradient(135deg,#fff 0%,#fff7ea 100%)}
@@ -206,6 +241,22 @@ canvas.mini{width:100%;aspect-ratio:4/3;border-radius:14px;background:#221d33;di
 .song .links a{font-size:12.5px;font-weight:700;text-decoration:none;border-radius:8px;padding:4px 10px;background:var(--soft);color:var(--ink)}
 .song .links a.yt{background:#ffe9e6;color:#c4302b}
 .song .links a.ytm{background:#ff0033;color:#fff}
+.song .links .bgmbtn{border:0;font-size:12.5px;font-weight:700;border-radius:8px;padding:4px 10px;background:var(--ink);color:#fff}
+.bgm{position:fixed;right:20px;bottom:20px;z-index:40;width:min(600px,calc(100% - 32px));display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:center;background:var(--ink);color:#fff;border-radius:20px;padding:12px;box-shadow:0 18px 50px rgba(31,27,46,.35)}
+.bgm-video{width:240px;height:200px;border-radius:12px;overflow:hidden;background:#000}
+.bgm-video iframe,.bgm-video #ytPlayer{width:100%;height:100%;display:block;border:0}
+.bgm-info{min-width:0;display:grid;gap:4px;padding-right:26px}
+.bgm-mood{justify-self:start;font-size:12px;font-weight:700;background:rgba(255,255,255,.13);border-radius:999px;padding:2px 10px}
+.bgm-info b{font-size:17px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgm-info small{color:rgba(255,255,255,.65);font-size:13.5px;line-height:1.4}
+.bgm-ctrls{display:flex;align-items:center;gap:8px;margin:6px 0 2px}
+.bgm-btn{width:40px;height:40px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.13);color:#fff;font-size:15px}
+.bgm-btn.main{width:48px;height:48px;background:#ff0033;font-size:17px}
+.bgm-btn:hover{filter:brightness(1.15)}
+.bgm-ctrls input[type=range]{flex:1;min-width:50px;accent-color:#ff0033}
+.bgm .check{color:rgba(255,255,255,.75);font-size:12.5px}
+.bgm-x{position:absolute;top:8px;right:10px;border:0;background:none;color:rgba(255,255,255,.6);font-size:17px;padding:4px}
+body.bgm-on footer{padding-bottom:250px}
 .song .links a:hover{filter:brightness(.95)}
 .gtag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-bottom:4px}
 .srcnote{font-size:12.5px;color:var(--muted);margin:16px 2px 0}
@@ -264,6 +315,59 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding:20px 0 36px;font
 footer p{margin:0 0 4px}
 footer b{color:var(--ink2)}
 
+
+/* ══ 탭별 테마 ══ 노래: 기본(크림) · 게임: 파스텔 민트~하늘 · 나머지: 남청색 + 금색 테두리 */
+body{transition:background-color .4s}
+.bgm{background:#1f1b2e}
+/* 게임 */
+body[data-theme=game]{--bg:#e2f6f3;--line:#cbe6e9;--soft:#eef8f9;background:linear-gradient(160deg,#d6f5ea 0%,#d9eefb 55%,#e3ebff 100%) fixed}
+body[data-theme=game] .tabsbar{background:rgba(220,244,243,.82)}
+body[data-theme=game] .tabs{background:rgba(255,255,255,.6)}
+body[data-theme=game] .rechero{background:linear-gradient(135deg,#ffffff 0%,#effbf8 100%)}
+/* 고급 (남청색 + 금빛) */
+body[data-theme=lux]{
+  --bg:#0a0f24;--card:#131b3a;--line:rgba(212,175,55,.32);--soft:#1b2550;--ink:#f4efe2;--ink2:#cfcae0;--muted:#959abf;--gold:#d4af37;
+  color-scheme:dark;
+  background:radial-gradient(1100px 600px at 10% -10%,rgba(84,100,196,.32),transparent 60%),radial-gradient(900px 520px at 100% 0%,rgba(212,175,55,.10),transparent 60%),#0a0f24 fixed;
+}
+body[data-theme=lux] .card{border:1.5px solid transparent;
+  background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#fbeaa5 0%,#d4af37 22%,#8c6a1c 48%,#ecd47c 72%,#b58b2a 100%) border-box;
+  box-shadow:0 0 0 1px rgba(212,175,55,.08),0 0 24px rgba(212,175,55,.16),0 14px 34px rgba(0,0,0,.4)}
+body[data-theme=lux] .cardhead h2,body[data-theme=lux] .secthead h2{font-family:'Noto Serif KR',serif;font-weight:700;color:#f1d98a;letter-spacing:-.2px}
+body[data-theme=lux] .tabsbar{background:rgba(10,15,36,.82);border-bottom-color:rgba(212,175,55,.35)}
+body[data-theme=lux] .tabs{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(212,175,55,.2)}
+body[data-theme=lux] .tabs button{color:#b9bddb}
+body[data-theme=lux] .tabs button[aria-selected=true]{background:linear-gradient(135deg,#f6e3a0,#d4af37 60%,#b58b2a);color:#131b3a;box-shadow:0 0 14px rgba(212,175,55,.35)}
+body[data-theme=lux] .now,body[data-theme=lux] .keybtn{background:var(--card);border-color:rgba(212,175,55,.45)}
+body[data-theme=lux] .field{background:#0e1531;color:var(--ink);border-color:rgba(212,175,55,.3)}
+body[data-theme=lux] .btn{background:#18214a;border-color:rgba(212,175,55,.35);color:var(--ink)}
+body[data-theme=lux] .btn:hover{background:#212c5e}
+body[data-theme=lux] .btn.primary{background:linear-gradient(135deg,#f6e3a0,#d4af37 55%,#b58b2a);border-color:#d4af37;color:#131b3a}
+body[data-theme=lux] .btn.dark{background:#0a0f24;border-color:#d4af37;color:#f1d98a}
+body[data-theme=lux] .btn.sun{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.55);color:#f1d98a}
+body[data-theme=lux] .presets button,body[data-theme=lux] .quick button,body[data-theme=lux] .tools button{background:#18214a;border-color:rgba(212,175,55,.25);color:var(--ink2)}
+body[data-theme=lux] .presets button.on{background:rgba(212,175,55,.18);border-color:#d4af37;color:#f1d98a}
+body[data-theme=lux] .tools button:hover,body[data-theme=lux] .quick button:hover{background:#212c5e}
+body[data-theme=lux] .gocta{background:linear-gradient(135deg,#1b2550,#2b3772);border:1px solid rgba(212,175,55,.55);color:var(--ink)}
+body[data-theme=lux] .gocta b{color:#f1d98a}
+body[data-theme=lux] .me .bub{background:linear-gradient(135deg,#f0d98a,#c9a227);color:#131b3a}
+body[data-theme=lux] .bub .mode{background:#131b3a;color:#f1d98a}
+body[data-theme=lux] .ava{background:rgba(212,175,55,.18)}
+body[data-theme=lux] .congru{background:rgba(34,176,125,.14);border:1px solid rgba(34,176,125,.45)}
+body[data-theme=lux] .congru.bad{background:rgba(255,107,74,.14);border-color:rgba(255,107,74,.55)}
+body[data-theme=lux] .congru.none{background:var(--card);border-color:rgba(212,175,55,.35)}
+body[data-theme=lux] .pill{background:#1b2550;color:var(--ink2)}
+body[data-theme=lux] .pill.ok{background:rgba(34,176,125,.2);color:#7fe0b8}
+body[data-theme=lux] .toast{background:#f1d98a;color:#131b3a}
+body[data-theme=lux] .prob .tr,body[data-theme=lux] .va .tr{background:#0e1531}
+body[data-theme=lux] .mark{box-shadow:0 0 18px rgba(255,190,46,.35)}
+body[data-theme=lux] footer b{color:#f1d98a}
+body[data-theme=lux] .hbar{background:#0e1531}
+.screen .hud b{color:#1f1b2e}.screen .hud small{color:#8c869c}
+body[data-theme=lux] .bub.err{background:rgba(255,107,74,.16);border:1px solid rgba(255,107,74,.4)}
+body[data-theme=lux] .guide{color:#1f1b2e}body[data-theme=lux] .guide small{color:#4d4760}body[data-theme=lux] .guide .gmode{color:#8c869c}body[data-theme=lux] .guide .gbar{background:#eee}
+body[data-theme=lux] .toolout h3{color:#f1d98a}
+
 @media (max-width:1080px){
   .facegrid,.chatgrid{grid-template-columns:1fr}
   .games{grid-template-columns:repeat(2,1fr)}
@@ -282,6 +386,13 @@ footer b{color:var(--ink2)}
   .now .p,.now b{display:none}
   .now{padding:4px 8px}
   .presets{grid-template-columns:repeat(3,1fr)}
+  .bgm{grid-template-columns:1fr;right:16px;bottom:16px;padding:10px}
+  .bgm-video{width:100%}
+  body.bgm-on footer{padding-bottom:460px}
+  .settings .klabel{width:auto;flex-basis:100%}
+  .protos{grid-template-columns:repeat(2,1fr)}
+  .ttable{font-size:12.5px}
+  .hbar{display:none}
   .aus{grid-template-columns:repeat(3,1fr)}
   .russell{grid-template-columns:1fr}
   .russell canvas{width:100%;height:auto;aspect-ratio:1}
@@ -323,15 +434,19 @@ footer b{color:var(--ink2)}
       <button class="keybtn" id="keyBtn" type="button" aria-expanded="false" aria-controls="settings">🔑 AI 설정 <span id="keyState" class="pill">키 없음</span></button>
     </div>
     <section class="settings" id="settings" aria-label="AI 설정" hidden>
-      <label for="apiKey">Gemini API 키</label>
+      <label for="apiKey" class="klabel">🤖 Gemini API 키</label>
       <input id="apiKey" class="field" type="password" placeholder="AIza… (코드에 저장되지 않음)" autocomplete="off">
-      <label class="check"><input id="remember" type="checkbox"> 이 기기에 기억</label>
       <select id="model" class="field" aria-label="모델">
         <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (가벼움·권장)</option>
         <option value="gemini-3.8-flash">Gemini 3.8 Flash (더 똑똑함)</option>
       </select>
+      <span class="br"></span>
+      <label for="ytKey" class="klabel">🎵 YouTube API 키</label>
+      <input id="ytKey" class="field" type="password" placeholder="AIza… 배경음악용 (선택)" autocomplete="off">
+      <label class="check"><input id="remember" type="checkbox"> 이 기기에 기억</label>
       <button id="saveKey" class="btn small dark" type="button">저장</button>
-      <small>키가 없으면 미리 만든 규칙 기반 답변으로 동작합니다. 키는 코드에 들어 있지 않고 이 브라우저에만 보관됩니다.</small>
+      <button id="clearKeys" class="btn small" type="button">키 모두 지우기</button>
+      <small>빈칸으로 두고 저장하면 기존 키는 그대로 둬요. Gemini 키가 없으면 규칙 기반 답변으로, YouTube 키(YouTube Data API v3)가 없으면 노래는 링크로만 열려요. 두 키 모두 코드에 들어 있지 않고 이 브라우저에만 보관됩니다.</small>
     </section>
   </div>
 </header>
@@ -355,13 +470,24 @@ footer b{color:var(--ink2)}
   <!-- ① 표정 인식 -->
   <section class="panel" id="tab-face" role="tabpanel" aria-label="표정 인식">
     <div class="facegrid">
+      <div class="side">
       <div class="card">
         <div class="screen">
           <video id="video" playsinline muted></video>
           <canvas id="overlay" width="640" height="480"></canvas>
           <span class="tag" id="srcTag">시뮬레이션</span>
           <span class="tag r" id="fpsTag" hidden>0 FPS</span>
+          <span class="tag q" id="qTag" hidden></span>
           <div class="msg" id="camMsg" hidden></div>
+          <div class="guide" id="guideBox" hidden>
+            <span class="gmode" id="gMode"></span>
+            <div class="gemo" id="gEmo">😐</div>
+            <b id="gSay"></b>
+            <small id="gTip"></small>
+            <div class="gbar"><i id="gBar"></i></div>
+            <span class="gstate" id="gState"></span>
+            <button class="btn small" type="button" data-g2="cancel">취소</button>
+          </div>
           <div class="hud">
             <span class="emo" id="hudEmoji">😌</span>
             <div><small>지금 표정</small><b id="hudName">평온</b></div>
@@ -374,8 +500,16 @@ footer b{color:var(--ink2)}
           <button id="stopBtn" class="btn" type="button" hidden>카메라 끄기</button>
           <select id="camSel" class="btn" hidden title="카메라 선택" aria-label="카메라 선택"></select>
         </div>
+        <div class="ctrls">
+          <button id="trainBtn" class="btn dark" type="button" data-g2="train" disabled>🧑‍🏫 내 표정 학습 (30초)</button>
+          <button id="testBtn" class="btn" type="button" data-g2="test" disabled>🧪 정확도 테스트</button>
+          <label class="check">테스터 <input id="testerName" class="field" value="본인" maxlength="12" style="width:90px;padding:6px 10px"></label>
+        </div>
+        <p class="profline" id="profLine"></p>
         <span class="lbl">카메라 없이 해 보기 (시뮬레이션)</span>
         <div class="presets" id="presets"></div>
+      </div>
+      <div class="card" id="guideOut" hidden></div>
       </div>
 
       <div class="side">
@@ -431,7 +565,7 @@ footer b{color:var(--ink2)}
         <div class="row"><span class="k">장르</span><div class="chips" id="genreChips"></div></div>
       </div>
     </div>
-    <div class="secthead" style="margin-top:26px"><h2>추천 곡</h2><small id="songCount"></small><span class="spacer"></span><button class="btn small" id="shuffleBtn" type="button">🔀 다른 곡 보기</button></div>
+    <div class="secthead" style="margin-top:26px"><h2>추천 곡</h2><small id="songCount"></small><span class="spacer"></span><button class="btn small" id="shuffleBtn" type="button">🔀 다른 곡 보기</button><button class="btn small dark" id="bgmMoodBtn" type="button">🎧 이 분위기 배경음악으로</button></div>
     <div class="songs" id="songs"></div>
     <div class="card" style="margin-top:26px">
       <div class="cardhead row"><div><h2>🤖 AI에게 더 찾아 달라고 하기</h2><small>지금 분위기와 장르로 Gemini가 새로운 곡 5개를 골라 줘요. AI 추천은 가끔 틀릴 수 있으니 링크로 확인해 보세요.</small></div><button class="btn dark" id="aiSongBtn" type="button">AI 추천 받기</button></div>
@@ -487,7 +621,7 @@ footer b{color:var(--ink2)}
   <section class="panel tl" id="tab-log" role="tabpanel" aria-label="감정 기록" hidden>
     <div class="card">
       <div class="cardhead row">
-        <div><h2>오늘의 감정 기록</h2><small>들어온 순간부터 1초마다 기록해요 · 💬 대화 🎮 게임 시작 🏁 게임 끝</small></div>
+        <div><h2>오늘의 감정 기록</h2><small>들어온 순간부터 1초마다 기록해요 · 💬 대화 🎮 게임 시작 🏁 게임 끝 🎵 음악</small></div>
         <div class="ctrls" style="margin:0"><button id="csvBtn" class="btn small" type="button">CSV 저장</button><button id="resetBtn" class="btn small" type="button">기록 초기화</button></div>
       </div>
       <div class="stats" id="stats"></div>
@@ -498,11 +632,28 @@ footer b{color:var(--ink2)}
 
 </main>
 
+<div class="bgm" id="bgm" hidden aria-label="배경음악 플레이어">
+  <div class="bgm-video"><div id="ytPlayer"></div></div>
+  <div class="bgm-info">
+    <span class="bgm-mood" id="bgmMood">🎵 배경음악</span>
+    <b id="bgmTitle">곡 제목</b>
+    <small id="bgmArtist">가수</small>
+    <div class="bgm-ctrls">
+      <button class="bgm-btn" id="bgmPrev" type="button" title="이전 곡" aria-label="이전 곡">⏮</button>
+      <button class="bgm-btn main" id="bgmPlay" type="button" title="재생/일시정지" aria-label="재생/일시정지">⏸</button>
+      <button class="bgm-btn" id="bgmNext" type="button" title="다음 곡" aria-label="다음 곡">⏭</button>
+      <input type="range" id="bgmVol" min="0" max="100" value="40" aria-label="볼륨">
+    </div>
+    <label class="check"><input type="checkbox" id="bgmFollow" checked> 곡이 끝나면 지금 표정에 맞는 분위기로</label>
+  </div>
+  <button class="bgm-x" id="bgmClose" type="button" title="닫기" aria-label="플레이어 닫기">✕</button>
+</div>
+
 <footer>
   <div class="wrap">
     <p><b>🔒 생체 데이터 보호</b> — 카메라 영상과 얼굴 랜드마크는 이 브라우저 안(메모리)에서만 분석되며 서버로 보내거나 저장하지 않습니다. 감정 수치 기록만 이 탭의 sessionStorage에 잠시 보관되고, 탭을 닫으면 지워집니다. AI에게는 얼굴 사진이 아니라 감정 수치(감정 이름·Valence·Arousal)와 내가 쓴 글만 전달됩니다.</p>
     <p><b>⚠ 이용 안내</b> — 표정 오락실은 기분 전환을 돕는 보조 도구이며 의료 진단이나 전문 심리상담을 대신할 수 없습니다. 힘든 마음이 오래 계속되면 학생상담센터나 전문가와 이야기해 보세요. 위기 상황에서는 자살예방상담전화 <b>109</b>(24시간)로 연락할 수 있습니다.</p>
-    <p><b>🔑 API 키</b> — 키는 코드에 들어 있지 않으며, 입력한 키는 이 탭(sessionStorage) 또는 선택 시 이 기기(localStorage)에만 보관됩니다.</p>
+    <p><b>🔑 API 키</b> — Gemini·YouTube 키는 코드에 들어 있지 않으며, 입력한 키는 이 탭(sessionStorage) 또는 선택 시 이 기기(localStorage)에만 보관됩니다. 배경음악은 YouTube 플레이어로 재생되며 YouTube 이용약관이 적용됩니다.</p>
   </div>
 </footer>
 
@@ -529,33 +680,91 @@ const SIM = { // 시뮬레이션 목표 확률
 };
 
 /* =========================================================
-   1. Blendshape → 감정 점수
+   1. 표정 인식 엔진 v2
+   ① 근육(blendshape)별 무표정 기준 → ② 변화량을 FACS 동작단위(AU) 강도 0~1로 정규화
+   ③ EMFACS 조합 규칙 점수 + (선택) 내 표정 학습 유사도 → ④ softmax → ⑤ 시간 평활 + 1등 감정 안정화
    ========================================================= */
 const AU_SHOW = [['mouthSmile', '입꼬리↑'], ['mouthFrown', '입꼬리↓'], ['jawOpen', '입 벌림'], ['eyeWide', '눈 크게'], ['browDown', '미간 찌푸림'], ['browInnerUp', '눈썹 안쪽↑']];
+// AU 번호 → MediaPipe blendshape 이름
+const AU_SRC = {
+  AU1: 'browInnerUp', AU2: 'browOuterUp', AU4: 'browDown', AU5: 'eyeWide', AU6: 'cheekSquint', AU7: 'eyeSquint',
+  AU9: 'noseSneer', AU10: 'mouthUpperUp', AU12: 'mouthSmile', AU15: 'mouthFrown', AU17: 'mouthShrugLower',
+  AU20: 'mouthStretch', AU23: 'mouthPress', AU26: 'jawOpen',
+};
+const AU_KEYS = Object.keys(AU_SRC);
+const SINGLE = new Set(['browInnerUp', 'jawOpen', 'mouthShrugLower']); // 좌우 구분 없는 값
+// 사람이 표정을 '분명히' 지었을 때의 대략적인 변화 폭 (이 값이면 AU 강도 1.0)
+const SCALE = {
+  browInnerUp: .5, browOuterUp: .5, browDown: .45, eyeWide: .4, cheekSquint: .4, eyeSquint: .5, noseSneer: .35,
+  mouthUpperUp: .4, mouthSmile: .7, mouthFrown: .25, mouthShrugLower: .4, mouthStretch: .3, mouthPress: .4, jawOpen: .5,
+};
+const K_SOFT = 14, CALM_LOGIT = .2;
 function bsMap(cats) { const m = {}; for (const c of cats) m[c.categoryName] = c.score; return m; }
-function rawScores(b) {
-  const g = k => b[k] || 0, avg = (a, c) => (g(a) + g(c)) / 2;
-  const smile = avg('mouthSmileLeft', 'mouthSmileRight'), frown = avg('mouthFrownLeft', 'mouthFrownRight');
-  const eyeWide = avg('eyeWideLeft', 'eyeWideRight'), browDown = avg('browDownLeft', 'browDownRight');
-  const browOut = avg('browOuterUpLeft', 'browOuterUpRight'), sneer = avg('noseSneerLeft', 'noseSneerRight');
-  const stretch = avg('mouthStretchLeft', 'mouthStretchRight'), press = avg('mouthPressLeft', 'mouthPressRight');
-  const cheek = avg('cheekSquintLeft', 'cheekSquintRight');
-  return {
-    au: { mouthSmile: smile, mouthFrown: frown, jawOpen: g('jawOpen'), eyeWide, browDown, browInnerUp: g('browInnerUp') },
-    s: [
-      smile * 1.2 + cheek * .3,                                        // 기쁨
-      frown * 1.5 + g('browInnerUp') * .5 * (1 - smile),               // 슬픔
-      g('jawOpen') * .6 + eyeWide * .8 + browOut * .4,                 // 놀람
-      browDown * 1.2 + sneer * .6 + press * .3,                        // 분노
-      g('browInnerUp') * .6 + eyeWide * .3 + stretch * .8,             // 불안
-      0,                                                               // 평온(기준 상수로 처리)
-    ],
-  };
+function rawFeat(b) {
+  const g = k => b[k] || 0, f = {};
+  for (const src of Object.values(AU_SRC)) f[src] = SINGLE.has(src) ? g(src) : (g(src + 'Left') + g(src + 'Right')) / 2;
+  f.blink = (g('eyeBlinkLeft') + g('eyeBlinkRight')) / 2;
+  return f;
 }
-function softmaxScores(s) {
-  const k = 18, z = s.map((x, i) => i === 5 ? .15 * k : Math.max(0, x) * k);
+function toAU(f, base) {
+  const u = {};
+  for (const [a, src] of Object.entries(AU_SRC)) u[a] = Math.max(0, Math.min(1.2, (f[src] - (base ? base[src] : 0)) / SCALE[src]));
+  return u;
+}
+const mn = (a, b) => Math.min(a, b), cap = x => Math.min(1, x);
+// EMFACS(Ekman & Friesen) 대표 조합을 반영한 규칙 점수 — 한 근육만이 아니라 '같이 움직이는 근육'에 가산점
+function ruleScores(u) {
+  const notSmile = 1 - .85 * cap(u.AU12);
+  return [
+    .65 * u.AU12 + .3 * u.AU6 + .25 * mn(u.AU12, u.AU6),                                                         // 기쁨: AU6+12 (뒤센 미소)
+    (.4 * u.AU15 + .3 * u.AU1 + .15 * u.AU17 + .1 * u.AU4 + .25 * mn(u.AU1, u.AU15 + u.AU17)) * notSmile,         // 슬픔: AU1+4+15(+17)
+    (.25 * u.AU1 + .3 * u.AU2 + .3 * u.AU5 + .3 * u.AU26 + .15 * mn(u.AU1 + u.AU2, u.AU5 + u.AU26)) * (1 - .6 * cap(u.AU4)), // 놀람: AU1+2+5+26
+    (.45 * u.AU4 + .2 * u.AU7 + .2 * u.AU23 + .15 * u.AU9 + .1 * u.AU10 + .2 * mn(u.AU4, u.AU7 + u.AU23 + u.AU9)) * notSmile * (1 - .5 * cap(u.AU1)), // 분노: AU4+5/7+23 (+9·10 혐오)
+    (.3 * u.AU1 + .3 * u.AU20 + .25 * u.AU5 + .3 * mn(u.AU1, u.AU4) + .1 * u.AU2 + .25 * mn(u.AU1, u.AU20 + u.AU5)) * notSmile, // 불안·공포: AU1+2+4+5+20
+  ];
+}
+// 내 표정 학습 프로필과의 유사도 (코사인 유사도 × 세기)
+function protoScores(u, P) {
+  const x = AU_KEYS.map(k => u[k]), nx = Math.hypot(...x) || 1e-6;
+  return EMO.slice(0, 5).map(e => {
+    const p = P[e.k]; if (!p) return 0;
+    const np = Math.hypot(...p) || 1e-6;
+    const cos = x.reduce((s, xi, i) => s + xi * p[i], 0) / (nx * np);
+    return Math.max(0, cos) * cap(nx / (np * .6)); // 학습 때 세기의 60%만 지어도 인정
+  });
+}
+function scoreFrame(u) {
+  const r = ruleScores(u);
+  const s = S.profile ? (() => { const p = protoScores(u, S.profile.protos); return r.map((x, i) => .45 * x + .55 * .85 * p[i]); })() : r;
+  const z = [...s.map(x => x * K_SOFT), CALM_LOGIT * K_SOFT];
   const m = Math.max(...z), e = z.map(x => Math.exp(x - m)), t = e.reduce((a, b) => a + b, 0);
   return e.map(x => x / t);
+}
+// 머리 각도(도) — facialTransformationMatrix(4x4, 열 우선)에서 추출
+function headPose(mat) {
+  if (!mat || !mat.data) return null;
+  const d = mat.data, cl = x => Math.max(-1, Math.min(1, x));
+  return { yaw: Math.asin(cl(-d[2])) * 57.3, pitch: Math.atan2(d[6], d[10]) * 57.3 };
+}
+// 화면 밝기 (작게 줄여서 평균 밝기 계산)
+const lumC = document.createElement('canvas'); lumC.width = 32; lumC.height = 24;
+const lumX = lumC.getContext('2d', { willReadFrequently: true });
+function measureLum() {
+  try {
+    lumX.drawImage(S.video, 0, 0, 32, 24);
+    const d = lumX.getImageData(0, 0, 32, 24).data; let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
+    S.lum = s / (d.length / 4);
+  } catch (_) {}
+}
+// 인식 품질 판단: 나쁘면 감정 값 업데이트를 약하게 함
+function faceQuality(lm, pose) {
+  let x0 = 1, x1 = 0; for (const p of lm) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; }
+  if (x1 - x0 < .17) return { ok: false, msg: '📏 조금 더 가까이 와 주세요' };
+  if (pose && (Math.abs(pose.yaw) > 25 || Math.abs(pose.pitch) > 22)) return { ok: false, msg: '↔ 정면을 봐 주세요' };
+  if (S.lum != null && S.lum < 55) return { ok: false, msg: '💡 조명이 어두워요' };
+  if (S.lum != null && S.lum > 220) return { ok: false, msg: '☀ 화면이 너무 밝아요' };
+  return { ok: true, msg: '✓ 인식 양호' };
 }
 
 /* =========================================================
@@ -569,11 +778,12 @@ const S = {
   chat: [], incongruent: null, lastTextV: null,
   game: null, lastGame: null, gamesPlayed: 0, busy: false,
   musicMood: 'auto', musicGenre: 'all', musicShown: null, musicPend: null, musicKey: null, musicPick: [],
+  dom: 5, domPend: null, fs: null, u: null, quality: null, lum: null, lumT: 0, alpha: .3, profile: null, tests: [], guide: null,
 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = x => (x >= 0 ? '+' : '') + x.toFixed(2);
-const domIdx = () => S.probs.indexOf(Math.max(...S.probs));
+const domIdx = () => S.dom; // 1등 감정 (깜빡임 방지 처리된 값)
 const nowSec = () => (performance.now() - S.t0) / 1000;
 
 function quadrant(v = S.v, a = S.a) {
@@ -600,10 +810,13 @@ async function startCamera() {
     if (!S.landmarker) {
       S.vision = await import(MP + '/vision_bundle.mjs');
       const fileset = await S.vision.FilesetResolver.forVisionTasks(MP + '/wasm');
-      S.landmarker = await S.vision.FaceLandmarker.createFromOptions(fileset, {
-        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'GPU' },
-        outputFaceBlendshapes: true, runningMode: 'VIDEO', numFaces: 1,
+      const opts = delegate => ({
+        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate },
+        outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true, runningMode: 'VIDEO', numFaces: 1,
+        minFaceDetectionConfidence: .5, minFacePresenceConfidence: .5, minTrackingConfidence: .5,
       });
+      try { S.landmarker = await S.vision.FaceLandmarker.createFromOptions(fileset, opts('GPU')); }
+      catch (_) { S.landmarker = await S.vision.FaceLandmarker.createFromOptions(fileset, opts('CPU')); } // 그래픽 가속이 안 되는 PC
     }
     let saved = null; try { saved = localStorage.getItem('ma_cam'); } catch (_) {}
     await openStream(saved);
@@ -611,7 +824,8 @@ async function startCamera() {
     S.camOn = true; S.sim = null; S.base = null;
     msg.hidden = true;
     $('#srcTag').textContent = '실시간 웹캠'; $('#fpsTag').hidden = false;
-    $('#camBtn').hidden = true; $('#stopBtn').hidden = false; $('#calBtn').disabled = false;
+    $('#camBtn').hidden = true; $('#stopBtn').hidden = false; ['#calBtn', '#trainBtn', '#testBtn'].forEach(x => $(x).disabled = false);
+    if (S.profile) S.base = { ...S.profile.base }; // 학습한 기준으로 바로 시작하고, 아래에서 지금 조명에 맞게 다시 맞춤
     renderPresets();
     startCalibration();
   } catch (e) {
@@ -652,13 +866,13 @@ async function switchCamera() {
 }
 function stopCamera() {
   if (S.video && S.video.srcObject) S.video.srcObject.getTracks().forEach(t => t.stop());
-  S.camOn = false; S.sim = 'calm'; S.au = null;
-  $('#camSel').hidden = true;
+  if (S.guide) endGuide(false, '카메라를 껐어요.');
+  S.camOn = false; S.sim = 'calm'; S.au = null; S.fs = null; S.quality = null;
+  $('#camSel').hidden = true; $('#qTag').hidden = true;
   $('#srcTag').textContent = '시뮬레이션'; $('#fpsTag').hidden = true;
-  $('#camBtn').hidden = false; $('#stopBtn').hidden = true; $('#calBtn').disabled = true;
+  $('#camBtn').hidden = false; $('#stopBtn').hidden = true; ['#calBtn', '#trainBtn', '#testBtn'].forEach(x => $(x).disabled = true);
   renderPresets();
 }
-function startCalibration() { S.calib = { n: 0, sum: [0, 0, 0, 0, 0, 0] }; $('#calBtn').textContent = '🎯 기준 맞추는 중… 무표정 유지'; }
 
 const ov = document.getElementById('overlay'), octx = ov.getContext('2d');
 function drawLandmarks(lm) {
@@ -704,19 +918,24 @@ function tick(now) {
       S.lastVT = S.video.currentTime;
       const res = S.landmarker.detectForVideo(S.video, now);
       S.frames++;
+      if (now - S.lumT > 500) { S.lumT = now; measureLum(); }
       if (res.faceLandmarks && res.faceLandmarks.length) {
         drawLandmarks(res.faceLandmarks[0]);
-        const { s, au } = rawScores(bsMap(res.faceBlendshapes[0].categories));
-        if (S.calib) {
-          S.calib.n++; s.forEach((x, i) => S.calib.sum[i] += x);
-          if (S.calib.n >= 30) { S.base = S.calib.sum.map(x => x / S.calib.n); S.baseAU = au; S.calib = null; $('#calBtn').textContent = '🎯 무표정 기준 다시 맞추기'; }
-        }
-        const adj = S.base ? s.map((x, i) => x - S.base[i]) : s;
-        S.au = S.baseAU ? Object.fromEntries(Object.entries(au).map(([k, x]) => [k, x - (S.baseAU[k] || 0)])) : au;
-        target = softmaxScores(adj);
+        const f = rawFeat(bsMap(res.faceBlendshapes[0].categories));
+        // ① 근육 값 자체를 먼저 부드럽게 (눈 깜빡이는 순간엔 눈 관련 값은 이전 값 유지)
+        if (!S.fs) S.fs = { ...f };
+        for (const k in f) { if (f.blink > .45 && (k === 'eyeWide' || k === 'eyeSquint')) continue; S.fs[k] += (f[k] - S.fs[k]) * .5; }
+        S.quality = faceQuality(res.faceLandmarks[0], headPose(res.facialTransformationMatrixes && res.facialTransformationMatrixes[0]));
+        if (S.calib && S.quality.ok) { S.calib.n++; for (const k in S.fs) S.calib.sum[k] = (S.calib.sum[k] || 0) + S.fs[k]; if (S.calib.n >= 45) finishCalibration(); }
+        if (S.guide) guideFrame(now);
+        S.u = toAU(S.fs, S.base);
+        S.au = Object.fromEntries(AU_SHOW.map(([k]) => [k, S.fs[k] - (S.base ? S.base[k] : 0)]));
+        target = scoreFrame(S.u);
+        S.alpha = S.quality.ok ? .3 : .06; // 품질이 나쁘면 감정 값을 천천히만 바꿈
         $('#camMsg').hidden = true;
       } else {
         octx.clearRect(0, 0, ov.width, ov.height);
+        S.quality = { ok: false, msg: '🙂 얼굴을 찾는 중' };
         const m = $('#camMsg'); m.hidden = false; m.textContent = '얼굴을 찾고 있어요. 화면 가운데로 와 주세요.';
       }
     }
@@ -727,8 +946,14 @@ function tick(now) {
     drawSimFace();
   }
   if (target) {
-    const al = S.camOn ? .25 : .08;
+    const al = S.camOn ? S.alpha : .08;
     S.probs = S.probs.map((p, i) => p + (target[i] - p) * al);
+    // ⑤ 1등 감정 안정화: 새 감정이 6%p 이상 앞선 상태가 0.25초 넘게 이어질 때만 바꿈
+    const top = S.probs.indexOf(Math.max(...S.probs));
+    if (top !== S.dom && S.probs[top] - S.probs[S.dom] > .06) {
+      if (!S.domPend) S.domPend = { t: now };                                   // 지금 1등이 '바뀌어야 하는 상태'가 시작된 시각
+      else if (now - S.domPend.t > 250 || S.probs[S.dom] < .15) { S.dom = top; S.domPend = null; } // 0.25초 지속되거나 기존 감정이 확실히 사라지면 교체
+    } else S.domPend = null;
     S.v = Math.max(-1, Math.min(1, S.probs.reduce((s, p, i) => s + p * EMO[i].v, 0)));
     S.a = Math.max(-1, Math.min(1, S.probs.reduce((s, p, i) => s + p * EMO[i].a, 0)));
   }
@@ -739,6 +964,165 @@ function tick(now) {
   drawMinis();
   requestAnimationFrame(tick);
 }
+/* =========================================================
+   4-2. 무표정 기준 · 내 표정 학습 · 정확도 테스트
+   ========================================================= */
+function startCalibration() {
+  S.calib = { n: 0, sum: {} };
+  $('#calBtn').textContent = '🎯 기준 맞추는 중… 무표정 유지';
+}
+function finishCalibration() {
+  const c = S.calib;
+  S.base = Object.fromEntries(Object.entries(c.sum).map(([k, v]) => [k, v / c.n]));
+  S.calib = null;
+  $('#calBtn').textContent = '🎯 무표정 기준 다시 맞추기';
+}
+const GUIDE_STEPS = [
+  { k: 'calm',     emoji: '😐', say: '힘 빼고 무표정',       tip: '화면을 편하게 바라봐요' },
+  { k: 'joy',      emoji: '😄', say: '활짝 웃어 보세요',      tip: '눈가까지 같이 웃으면 더 정확해요' },
+  { k: 'sad',      emoji: '😢', say: '슬픈 표정을 지어 보세요', tip: '눈썹 안쪽을 올리고 입꼬리를 내려요' },
+  { k: 'surprise', emoji: '😮', say: '깜짝 놀란 표정',        tip: '눈썹을 올리고 눈과 입을 크게' },
+  { k: 'angry',    emoji: '😠', say: '화난 표정',            tip: '미간을 찌푸리고 입술을 꽉 다물어요' },
+  { k: 'anxious',  emoji: '😰', say: '겁먹은·불안한 표정',     tip: '눈을 크게 뜨고 입꼬리를 옆으로 당겨요' },
+];
+const READY_MS = 2500, SETTLE_MS = 400, REC_MS = 2000;
+function startGuide(mode) {
+  if (!S.camOn) return;
+  if (mode === 'test' && !S.base) {
+    startCalibration();
+    const m = $('#camMsg'); m.hidden = false; m.textContent = '먼저 무표정 기준을 맞추고 있어요. 2초 뒤에 다시 눌러 주세요.';
+    setTimeout(() => m.hidden = true, 2500); return;
+  }
+  S.calib = null;
+  S.guide = { mode, i: 0, phase: 'ready', t0: performance.now(), buf: [], feats: {}, results: [], retry: 0, note: '',
+    tester: ($('#testerName').value || '본인').trim().slice(0, 12) };
+  $('#guideBox').hidden = false;
+  ['#trainBtn', '#testBtn', '#calBtn'].forEach(s => $(s).disabled = true);
+  renderGuide();
+}
+function guideFrame(now) {
+  const G = S.guide, el = now - G.t0;
+  if (G.phase === 'ready') { if (el >= READY_MS) { G.phase = 'rec'; G.t0 = now; G.buf = []; } return; }
+  if (el < SETTLE_MS) return; // 표정 짓는 첫 순간은 버림
+  if (S.quality.ok) G.buf.push(G.mode === 'train' ? { ...S.fs } : scoreFrame(toAU(S.fs, S.base)));
+  if (el >= SETTLE_MS + REC_MS) finishStep();
+}
+function finishStep() {
+  const G = S.guide, st = GUIDE_STEPS[G.i];
+  if (G.buf.length < 10) { // 얼굴이 잘 안 잡힘 → 같은 단계 다시
+    G.retry++; G.phase = 'ready'; G.t0 = performance.now(); G.note = '얼굴이 잘 안 보여서 한 번 더 할게요';
+    if (G.retry > 3) endGuide(false, '얼굴 인식이 계속 불안정해요. 조명과 거리, 정면 여부를 확인해 주세요.');
+    return;
+  }
+  G.retry = 0; G.note = '';
+  if (G.mode === 'train') {
+    const mean = {};
+    for (const k of Object.keys(G.buf[0])) mean[k] = G.buf.reduce((s, f) => s + f[k], 0) / G.buf.length;
+    G.feats[st.k] = mean;
+  } else {
+    const cnt = Array(N).fill(0), sum = Array(N).fill(0);
+    G.buf.forEach(p => { cnt[p.indexOf(Math.max(...p))]++; p.forEach((x, j) => sum[j] += x); });
+    const want = EMO.findIndex(e => e.k === st.k), got = cnt.indexOf(Math.max(...cnt));
+    G.results.push({ k: st.k, got: EMO[got].k, ok: got === want, hit: cnt[want] / G.buf.length, conf: sum[want] / G.buf.length });
+  }
+  if (++G.i >= GUIDE_STEPS.length) { endGuide(true); return; }
+  G.phase = 'ready'; G.t0 = performance.now();
+}
+function endGuide(done, err) {
+  const G = S.guide; S.guide = null;
+  $('#guideBox').hidden = true;
+  ['#trainBtn', '#testBtn', '#calBtn'].forEach(s => $(s).disabled = !S.camOn);
+  const out = $('#guideOut'); out.hidden = false;
+  if (!done) { out.innerHTML = `<div class="cardhead"><h2>중단됐어요</h2><small>${esc(err || '취소했어요.')}</small></div>`; return; }
+  if (G.mode === 'train') {
+    const base = G.feats.calm, protos = {}, weak = [];
+    EMO.slice(0, 5).forEach(e => {
+      const u = toAU(G.feats[e.k], base), v = AU_KEYS.map(a => u[a]);
+      if (Math.hypot(...v) < .25) { weak.push(e.name); protos[e.k] = null; } else protos[e.k] = v;
+    });
+    S.profile = { base, protos, at: Date.now() }; S.base = base;
+    try { localStorage.setItem('ma_profile', JSON.stringify(S.profile)); } catch (_) {}
+    renderProf();
+    out.innerHTML = `<div class="cardhead"><h2>🧑‍🏫 내 표정 학습 완료</h2><small>이제 규칙(FACS) 점수와 내 표정 학습값을 함께 써서 판단해요.</small></div>
+      <div class="protos">${EMO.slice(0, 5).map(e => { const v = protos[e.k]; const top = v ? AU_KEYS.map((a, i) => [a, v[i]]).sort((a, b) => b[1] - a[1]).slice(0, 3) : [];
+        return `<div class="proto${v ? '' : ' weak'}"><span>${e.emoji}</span><b>${e.name}</b><small>${v ? top.map(([a, x]) => `${AU_NAME[a]} ${x.toFixed(2)}`).join(' · ') : '변화가 작아 규칙으로만 판단'}</small></div>`; }).join('')}</div>
+      ${weak.length ? `<p class="muted" style="margin:12px 0 0">${weak.join(', ')} 표정은 무표정과 차이가 작았어요. 조금 더 크게 지어서 다시 학습하면 좋아져요.</p>` : ''}
+      <div class="resbtns" style="justify-content:flex-start"><button class="btn primary" type="button" data-g2="test">🧪 바로 정확도 테스트</button></div>`;
+  } else {
+    const rec = { tester: G.tester, at: Date.now(), profile: !!S.profile, results: G.results };
+    S.tests.push(rec);
+    try { localStorage.setItem('ma_tests', JSON.stringify(S.tests.slice(-20))); } catch (_) {}
+    renderTests();
+  }
+}
+const AU_NAME = { AU1: '눈썹안쪽↑', AU2: '눈썹바깥↑', AU4: '미간', AU5: '눈크게', AU6: '볼↑', AU7: '눈가긴장', AU9: '코찡긋', AU10: '윗입술↑',
+  AU12: '입꼬리↑', AU15: '입꼬리↓', AU17: '턱근육', AU20: '입옆당김', AU23: '입술꽉', AU26: '입벌림' };
+function testSummary(r) {
+  const n = r.results.length, ok = r.results.filter(x => x.ok).length;
+  const hit = r.results.reduce((s, x) => s + x.hit, 0) / n;
+  return { n, ok, hit };
+}
+function renderTests() {
+  const out = $('#guideOut');
+  if (!S.tests.length) { out.hidden = true; return; }
+  out.hidden = false;
+  const last = S.tests[S.tests.length - 1], sm = testSummary(last), name = k => EMO.find(e => e.k === k);
+  out.innerHTML = `<div class="cardhead row"><div><h2>🧪 정확도 테스트 결과 · ${esc(last.tester)}</h2>
+      <small>각 표정을 2초 동안 기록해 프레임마다 1등 감정을 셌어요 ${last.profile ? '(내 표정 학습 사용)' : '(규칙만 사용)'}</small></div>
+      <div class="score"><b>${sm.ok}/${sm.n}</b><small>맞힌 표정 · 프레임 적중 ${Math.round(sm.hit * 100)}%</small></div></div>
+    <table class="ttable"><thead><tr><th>지은 표정</th><th>인식 결과</th><th>프레임 적중률</th><th>평균 확률</th></tr></thead><tbody>
+    ${last.results.map(x => `<tr class="${x.ok ? 'ok' : 'no'}"><td>${name(x.k).emoji} ${name(x.k).name}</td><td>${x.ok ? '✅' : '❌'} ${name(x.got).emoji} ${name(x.got).name}</td><td><span class="hbar"><i style="width:${Math.round(x.hit * 100)}%"></i></span>${Math.round(x.hit * 100)}%</td><td>${Math.round(x.conf * 100)}%</td></tr>`).join('')}
+    </tbody></table>
+    ${S.tests.length > 1 ? `<p class="muted" style="margin:12px 0 0">지금까지 ${S.tests.length}번 테스트: ${S.tests.map(t => { const s = testSummary(t); return `${esc(t.tester)} ${s.ok}/${s.n}`; }).join(' · ')}</p>` : ''}
+    <div class="resbtns" style="justify-content:flex-start"><button class="btn" type="button" data-g2="copy">📋 보고서용으로 복사</button><button class="btn" type="button" data-g2="test">↻ 다시 테스트</button><button class="btn" type="button" data-g2="clear">기록 지우기</button></div>`;
+}
+function testsText() {
+  const name = k => EMO.find(e => e.k === k).name;
+  return S.tests.map(t => {
+    const s = testSummary(t);
+    return `[${t.tester}] ${new Date(t.at).toLocaleString('ko-KR')} · ${t.profile ? '개인 학습 사용' : '규칙만'} · 맞힌 표정 ${s.ok}/${s.n}, 프레임 적중 ${Math.round(s.hit * 100)}%\n` +
+      t.results.map(x => `  - ${name(x.k)} → ${name(x.got)} ${x.ok ? 'O' : 'X'} (적중 ${Math.round(x.hit * 100)}%, 평균 확률 ${Math.round(x.conf * 100)}%)`).join('\n');
+  }).join('\n\n');
+}
+function renderGuide(now = performance.now()) {
+  const G = S.guide; if (!G) return;
+  const st = GUIDE_STEPS[G.i], el = now - G.t0;
+  setText('#gMode', G.mode === 'train' ? `🧑‍🏫 내 표정 학습 · ${G.i + 1}/${GUIDE_STEPS.length}` : `🧪 정확도 테스트 (${G.tester}) · ${G.i + 1}/${GUIDE_STEPS.length}`);
+  setText('#gEmo', st.emoji); setText('#gSay', st.say); setText('#gTip', G.note || st.tip);
+  let pct, state;
+  if (G.phase === 'ready') { pct = Math.min(1, el / READY_MS); state = `준비… ${Math.max(1, Math.ceil((READY_MS - el) / 1000))}`; }
+  else { pct = Math.min(1, Math.max(0, (el - SETTLE_MS) / REC_MS)); state = S.quality && !S.quality.ok ? `잠깐! ${S.quality.msg}` : '● 기록 중 — 표정 유지!'; }
+  $('#gBar').style.width = Math.round(pct * 100) + '%';
+  $('#gBar').className = G.phase === 'rec' ? 'rec' : '';
+  setText('#gState', state);
+}
+function renderProf() {
+  const el = $('#profLine');
+  el.innerHTML = S.profile
+    ? `🧑‍🏫 <b>내 표정 학습됨</b> (${new Date(S.profile.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}) · 규칙 점수와 학습값을 함께 써요 <button class="linkbtn" type="button" data-g2="forget">학습 지우기</button>`
+    : '🧑‍🏫 <b>내 표정 학습</b>(30초)을 하면 내 얼굴에 맞춰 더 정확해져요. 영상은 저장하지 않고 표정 수치 평균만 이 기기에 남아요.';
+}
+function loadProfile() {
+  try { const p = JSON.parse(localStorage.getItem('ma_profile') || 'null'); if (p && p.base && p.protos) S.profile = p; } catch (_) {}
+  try { S.tests = JSON.parse(localStorage.getItem('ma_tests') || '[]'); } catch (_) { S.tests = []; }
+}
+async function guideAction(act) {
+  if (act === 'train') startGuide('train');
+  else if (act === 'test') startGuide('test');
+  else if (act === 'cancel') endGuide(false, '취소했어요.');
+  else if (act === 'forget') { S.profile = null; try { localStorage.removeItem('ma_profile'); } catch (_) {} renderProf(); }
+  else if (act === 'clear') { S.tests = []; try { localStorage.removeItem('ma_tests'); } catch (_) {} renderTests(); }
+  else if (act === 'copy') {
+    const t = testsText();
+    try { await navigator.clipboard.writeText(t); toast('테스트 결과를 복사했어요. 보고서 4번에 붙여 넣으세요.'); }
+    catch (_) { const w = window.open('', '_blank'); if (w) { w.document.title = '테스트 결과'; w.document.body.innerText = t; } }
+  }
+}
+function toast(msg) {
+  let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
 /* 다른 탭에서도 내 얼굴(또는 시뮬레이션 얼굴)을 작게 보여 줌 */
 function drawMinis() {
   for (const c of document.querySelectorAll('canvas.mini')) {
@@ -759,6 +1143,9 @@ function renderPresets() {
 }
 function setText(sel, t) { const el = $(sel); if (el && el.textContent !== t) el.textContent = t; }
 function updateUI() {
+  if (S.guide) renderGuide();
+  const qt = $('#qTag');
+  if (S.camOn && S.quality) { qt.hidden = false; qt.textContent = S.quality.msg; qt.className = 'tag q ' + (S.quality.ok ? 'good' : 'bad'); }
   const d = domIdx(), e = EMO[d], pct = Math.round(S.probs[d] * 100) + '%';
   $('#hudEmoji').textContent = e.emoji; $('#hudName').textContent = e.name; $('#hudPct').textContent = pct;
   setText('#nowEmoji', e.emoji); setText('#nowName', e.name); setText('#nowPct', pct);
@@ -785,26 +1172,33 @@ function updateUI() {
 }
 
 const rc = document.getElementById('russell'), rctx = rc.getContext('2d');
+function chartPal() {
+  return document.body.dataset.theme === 'lux'
+    ? { quads: ['rgba(255,190,46,.13)', 'rgba(255,107,74,.13)', 'rgba(91,141,239,.16)', 'rgba(47,191,143,.13)'], bg: '#10173a', axis: 'rgba(212,175,55,.85)', ring: 'rgba(212,175,55,.32)', text: '#f4efe2', sub: 'rgba(244,239,226,.55)', grid: 'rgba(212,175,55,.14)', tick: '#9da2c7', zero: 'rgba(241,217,138,.7)', evt: 'rgba(244,239,226,.25)', dot: '#131b3a' }
+    : { quads: ['#fff6d9', '#ffe9e2', '#e7eefc', '#e2f6ec'], bg: null, axis: 'rgba(31,27,46,.55)', ring: 'rgba(43,35,64,.35)', text: '#1f1b2e', sub: 'rgba(31,27,46,.5)', grid: '#ece6d8', tick: '#8a839c', zero: '#2b2340', evt: 'rgba(43,35,64,.25)', dot: '#fff' };
+}
 function drawRussell() {
+  const P = chartPal();
   const W = rc.width, H = rc.height, c = rctx, m = 40, X = v => W / 2 + v * (W / 2 - m), Y = a => H / 2 - a * (H / 2 - m);
   c.clearRect(0, 0, W, H);
-  const quads = [[1, 1, '#fff6d9'], [-1, 1, '#ffe9e2'], [-1, -1, '#e7eefc'], [1, -1, '#e2f6ec']];
+  if (P.bg) { c.fillStyle = P.bg; c.fillRect(0, 0, W, H); }
+  const quads = [[1, 1, P.quads[0]], [-1, 1, P.quads[1]], [-1, -1, P.quads[2]], [1, -1, P.quads[3]]];
   for (const [sx, sy, col] of quads) { c.fillStyle = col; c.fillRect(sx > 0 ? W / 2 : 0, sy > 0 ? 0 : H / 2, W / 2, H / 2); }
-  c.strokeStyle = 'rgba(31,27,46,.55)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(m - 20, H / 2); c.lineTo(W - m + 20, H / 2); c.moveTo(W / 2, m - 20); c.lineTo(W / 2, H - m + 20); c.stroke();
-  c.setLineDash([6, 8]); c.lineWidth = 1.5; c.strokeStyle = 'rgba(43,35,64,.35)';
+  c.strokeStyle = P.axis; c.lineWidth = 2.5; c.beginPath(); c.moveTo(m - 20, H / 2); c.lineTo(W - m + 20, H / 2); c.moveTo(W / 2, m - 20); c.lineTo(W / 2, H - m + 20); c.stroke();
+  c.setLineDash([6, 8]); c.lineWidth = 1.5; c.strokeStyle = P.ring;
   for (const r of [.5, 1]) { c.beginPath(); c.arc(W / 2, H / 2, r * (W / 2 - m), 0, 7); c.stroke(); }
   c.setLineDash([]);
   const FF = "'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
-  c.fillStyle = '#1f1b2e'; c.font = `700 30px ${FF}`; c.textAlign = 'center';
+  c.fillStyle = P.text; c.font = `700 30px ${FF}`; c.textAlign = 'center';
   c.fillText('각성 ↑', W / 2 + 62, 34); c.fillText('이완 ↓', W / 2 + 62, H - 14);
   c.textAlign = 'left'; c.fillText('부정', 10, H / 2 - 14); c.textAlign = 'right'; c.fillText('긍정', W - 10, H / 2 - 14);
-  c.font = `600 27px ${FF}`; c.fillStyle = 'rgba(31,27,46,.5)';
+  c.font = `600 27px ${FF}`; c.fillStyle = P.sub;
   c.textAlign = 'right'; c.fillText('활기·즐거움', W - 16, 78); c.fillText('평온·이완', W - 16, H - 52);
   c.textAlign = 'left'; c.fillText('긴장·짜증', 16, 78); c.fillText('우울·지침', 16, H - 52);
   EMO.forEach(e => { c.font = '32px sans-serif'; c.textAlign = 'center'; c.globalAlpha = .45; c.fillText(e.emoji, X(e.v), Y(e.a) + 11); c.globalAlpha = 1; });
   S.trail.forEach(([v, a], i) => { c.fillStyle = `rgba(255,107,74,${(i + 1) / S.trail.length * .5})`; c.beginPath(); c.arc(X(v), Y(a), 3 + i / S.trail.length * 5, 0, 7); c.fill(); });
   c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff6b4a';
-  c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.arc(X(S.v), Y(S.a), 18, 0, 7); c.fill(); c.stroke();
+  c.strokeStyle = P.dot; c.lineWidth = 6; c.beginPath(); c.arc(X(S.v), Y(S.a), 18, 0, 7); c.fill(); c.stroke();
 }
 
 /* =========================================================
@@ -879,9 +1273,11 @@ ${MODE_GUIDE[s.mode]}
    ========================================================= */
 function getKey() { try { return sessionStorage.getItem('ma_key') || localStorage.getItem('ma_key') || ''; } catch (e) { return ''; } }
 function setKeyState() {
-  const k = getKey();
-  $('#keyState').textContent = k ? `연결됨 · ${$('#model').value.replace('gemini-', '')}` : '키 없음';
+  const k = getKey(), y = getYtKey();
+  $('#keyState').textContent = (k ? `AI 연결됨 · ${$('#model').value.replace('gemini-', '')}` : 'AI 키 없음') + (y ? ' · 🎵' : '');
   $('#keyState').className = 'pill ' + (k ? 'ok' : '');
+  $('#apiKey').placeholder = k ? '✓ 저장됨 (바꿀 때만 입력)' : 'AIza… (코드에 저장되지 않음)';
+  $('#ytKey').placeholder = y ? '✓ 저장됨 (바꿀 때만 입력)' : 'AIza… 배경음악용 (선택)';
 }
 /* 모델이 종료·변경되면 다음 경량 모델로 자동 전환 (2026-12 기준 권장: gemini-3.5-flash-lite) */
 const MODEL_FALLBACK = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash'];
@@ -1263,7 +1659,7 @@ function songCard(s) {
   return `<div class="song"><div class="cover" style="background:${G.bg}">${G.icon}</div><div class="sbody">
     <span class="gtag" style="background:${G.bg};color:${G.fg}">${esc(s.gl || G.name)}</span>
     <b>${esc(s.t)}</b><span class="ar">${esc(s.a)}</span><p class="why">${esc(s.w)}</p>
-    <div class="links"><a class="ytm" href="https://music.youtube.com/search?q=${q}" target="_blank" rel="noopener" title="YouTube Music에서 이 곡 검색">▶ YouTube Music</a><a class="yt" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">유튜브</a><a href="https://www.melon.com/search/total/index.htm?q=${q}" target="_blank" rel="noopener">멜론</a></div></div></div>`;
+    <div class="links"><button type="button" class="bgmbtn" data-bgm="${esc(JSON.stringify({ a: s.a, t: s.t, m: s.m || '' }))}" title="앱 안에서 배경음악으로 재생">🎧 배경음악</button><a class="ytm" href="https://music.youtube.com/search?q=${q}" target="_blank" rel="noopener" title="YouTube Music에서 이 곡 검색">▶ YouTube Music</a><a class="yt" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">유튜브</a><a href="https://www.melon.com/search/total/index.htm?q=${q}" target="_blank" rel="noopener">멜론</a></div></div></div>`;
 }
 function musicHead() {
   const mk = curMusicMood(), m = MOODS[mk], e = EMO[domIdx()], auto = S.musicMood === 'auto';
@@ -1328,6 +1724,118 @@ async function aiSongs() {
       : `<p class="muted" style="margin:0">AI 연결 오류: ${esc(e.message)}</p>`;
   }
   btn.disabled = false;
+}
+
+/* =========================================================
+   9-3. 배경음악 — YouTube Data API v3로 곡 검색 → YouTube IFrame 플레이어로 앱 안에서 재생
+   (키는 화면에서 입력, 코드에 없음 · 찾은 영상 ID는 이 기기에 저장해 검색 할당량 절약)
+   ========================================================= */
+const BGM = { q: [], i: 0, mood: null, cur: null, cand: 0, player: null, loading: null, cache: {} };
+try { BGM.cache = JSON.parse(localStorage.getItem('ma_ytcache') || '{}'); } catch (_) {}
+function getYtKey() { try { return sessionStorage.getItem('ma_yt') || localStorage.getItem('ma_yt') || ''; } catch (_) { return ''; } }
+const songId = s => `${s.a} - ${s.t}`;
+function saveYtCache() { try { localStorage.setItem('ma_ytcache', JSON.stringify(BGM.cache)); } catch (_) {} }
+async function ytSearch(s) {
+  const id = songId(s);
+  if (BGM.cache[id] && BGM.cache[id].length) return BGM.cache[id];
+  const key = getYtKey(); if (!key) throw new Error('NO_YT_KEY');
+  const u = new URL('https://www.googleapis.com/youtube/v3/search');
+  Object.entries({ part: 'snippet', type: 'video', maxResults: '4', videoEmbeddable: 'true', videoSyndicated: 'true', q: `${s.a} ${s.t}`, key })
+    .forEach(([k, v]) => u.searchParams.set(k, v));
+  const r = await fetch(u);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const reason = (j.error && j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || '';
+    throw new Error(reason === 'quotaExceeded' ? 'QUOTA' : ((j.error && j.error.message) || 'HTTP ' + r.status));
+  }
+  const ids = (j.items || []).map(it => it.id && it.id.videoId).filter(Boolean);
+  BGM.cache[id] = ids; saveYtCache();
+  return ids;
+}
+function loadYT() {
+  if (window.YT && window.YT.Player) return Promise.resolve();
+  if (BGM.loading) return BGM.loading;
+  BGM.loading = new Promise((res, rej) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(); };
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api';
+    sc.onerror = () => { BGM.loading = null; rej(new Error('유튜브 플레이어를 불러오지 못했어요 (인터넷 연결 확인)')); };
+    document.head.appendChild(sc);
+  });
+  return BGM.loading;
+}
+function showBgm(s) {
+  $('#bgm').hidden = false; document.body.classList.add('bgm-on');
+  const m = MOODS[BGM.mood];
+  setText('#bgmMood', m ? `${m.icon} ${m.name}` : '🎵 배경음악');
+  setText('#bgmTitle', s.t); setText('#bgmArtist', s.a);
+}
+function bgmFail(e) {
+  const msg = e.message === 'NO_YT_KEY' ? '🔑 AI 설정에 YouTube API 키를 넣어 주세요.'
+    : e.message === 'QUOTA' ? '오늘 YouTube 검색 한도(하루 100번)를 다 썼어요. 이미 찾은 곡은 계속 틀 수 있어요.'
+    : 'YouTube 연결 오류: ' + e.message;
+  toast(msg); setText('#bgmArtist', msg);
+}
+async function bgmPlaySong(s, cand = 0) {
+  BGM.cur = s; BGM.cand = cand; showBgm(s);
+  let ids;
+  try { ids = await ytSearch(s); } catch (e) { bgmFail(e); return; }
+  if (BGM.cur !== s) return; // 그사이 다른 곡을 눌렀으면 무시
+  if (cand >= ids.length) { toast(`'${s.t}' 재생 가능한 영상을 못 찾아서 다음 곡으로 넘어가요`); bgmNext(true); return; }
+  try { await loadYT(); } catch (e) { bgmFail(e); return; }
+  const vid = ids[cand];
+  if (!BGM.player) {
+    BGM.player = new YT.Player('ytPlayer', {
+      width: '100%', height: '100%', videoId: vid,
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+      events: {
+        onReady: e => { e.target.setVolume(+$('#bgmVol').value); e.target.playVideo(); },
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.ENDED) bgmNext();
+          setText('#bgmPlay', e.data === YT.PlayerState.PLAYING ? '⏸' : '▶');
+        },
+        onError: () => { // 100: 삭제된 영상, 101·150: 다른 사이트 재생 금지 → 같은 곡의 다음 후보 영상
+          const list = BGM.cache[songId(BGM.cur)];
+          if (list) { list.splice(BGM.cand, 1); saveYtCache(); }
+          bgmPlaySong(BGM.cur, BGM.cand);
+        },
+      },
+    });
+  } else BGM.player.loadVideoById(vid);
+  if (BGM.evSong !== s) { BGM.evSong = s; S.events.push({ t: nowSec(), kind: 'music', label: '🎵', title: songId(s) }); } // 같은 곡 재시도는 한 번만 기록
+}
+function bgmQueue(mk, first) {
+  const list = SONGS.filter(x => x.m === mk && x !== first).sort(() => Math.random() - .5);
+  return first ? [first, ...list] : list;
+}
+function bgmStart(s) {
+  if (!getYtKey()) { toast('🔑 AI 설정에 YouTube API 키를 넣으면 앱 안에서 바로 틀어 줘요'); openSettings('#ytKey'); return; }
+  BGM.mood = (s && s.m) || curMusicMood();
+  BGM.q = bgmQueue(BGM.mood, s); BGM.i = 0;
+  bgmPlaySong(BGM.q[0]);
+}
+function bgmNext(skipFollow) {
+  if (!BGM.q.length) return;
+  const fm = faceMood();
+  if (!skipFollow && $('#bgmFollow').checked && fm !== BGM.mood) { // 표정이 바뀌었으면 그 분위기 곡으로
+    BGM.mood = fm; BGM.q = bgmQueue(fm); BGM.i = 0;
+    toast(`표정이 바뀌어서 ${MOODS[fm].icon} ${MOODS[fm].name} 분위기로 넘어가요`);
+  } else BGM.i = (BGM.i + 1) % BGM.q.length;
+  bgmPlaySong(BGM.q[BGM.i]);
+}
+function bgmPrev() { if (!BGM.q.length) return; BGM.i = Math.max(0, BGM.i - 1); bgmPlaySong(BGM.q[BGM.i]); }
+function bgmToggle() {
+  const p = BGM.player; if (!p || !p.getPlayerState) return;
+  if (p.getPlayerState() === YT.PlayerState.PLAYING) p.pauseVideo(); else p.playVideo();
+}
+function bgmClose() {
+  if (BGM.player && BGM.player.stopVideo) BGM.player.stopVideo();
+  BGM.cur = null; BGM.evSong = null; $('#bgm').hidden = true; document.body.classList.remove('bgm-on');
+}
+function openSettings(focusSel) {
+  $('#settings').hidden = false; $('#keyBtn').setAttribute('aria-expanded', true);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (focusSel) setTimeout(() => $(focusSel).focus(), 300);
 }
 
 /* =========================================================
@@ -1404,17 +1912,18 @@ function drawTimeline() {
   const pl = 34, pr = 10, pt = 14, pb = 24, tl = S.timeline;
   const t1 = Math.max(60, tl.length ? tl[tl.length - 1].t : 0), t0 = Math.max(0, t1 - 300);
   const X = t => pl + (t - t0) / (t1 - t0) * (W - pl - pr), Y = v => pt + (1 - (v + 1) / 2) * (H - pt - pb);
-  c.font = '11px sans-serif'; c.fillStyle = '#8a839c'; c.strokeStyle = '#ece6d8'; c.lineWidth = 1;
+  const P = chartPal();
+  c.font = '11px sans-serif'; c.fillStyle = P.tick; c.strokeStyle = P.grid; c.lineWidth = 1;
   for (const v of [-1, -.5, 0, .5, 1]) { c.beginPath(); c.moveTo(pl, Y(v)); c.lineTo(W - pr, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(v.toFixed(1), pl - 5, Y(v) + 4); }
   c.textAlign = 'center';
   for (let s = Math.ceil(t0 / 30) * 30; s <= t1; s += 30) c.fillText(s >= 60 ? `${Math.floor(s / 60)}분${s % 60 ? ' ' + s % 60 + '초' : ''}` : s + '초', X(s), H - 6);
-  c.strokeStyle = '#2b2340'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(pl, Y(0)); c.lineTo(W - pr, Y(0)); c.stroke();
+  c.strokeStyle = P.zero; c.lineWidth = 1.5; c.beginPath(); c.moveTo(pl, Y(0)); c.lineTo(W - pr, Y(0)); c.stroke();
   const vis = tl.filter(p => p.t >= t0);
   const line = (key, col, dash) => { c.strokeStyle = col; c.lineWidth = 3; c.setLineDash(dash); c.beginPath(); vis.forEach((p, i) => i ? c.lineTo(X(p.t), Y(p[key])) : c.moveTo(X(p.t), Y(p[key]))); c.stroke(); c.setLineDash([]); };
   line('a', '#9b8cff', [6, 5]); line('v', '#ff6b4a', []);
   c.font = '15px sans-serif';
   S.events.filter(e => e.t >= t0).forEach(e => {
-    c.strokeStyle = 'rgba(43,35,64,.25)'; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(X(e.t), pt); c.lineTo(X(e.t), H - pb); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = P.evt; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(X(e.t), pt); c.lineTo(X(e.t), H - pb); c.stroke(); c.setLineDash([]);
     c.fillText(e.kind === 'chat' ? '💬' : e.label, X(e.t), pt + 12);
   });
 }
@@ -1442,7 +1951,7 @@ function loadLog() {
 }
 function exportCSV() {
   const rows = [['초', 'valence', 'arousal', '우세감정'], ...S.timeline.map(p => [p.t.toFixed(0), p.v.toFixed(3), p.a.toFixed(3), EMO.find(e => e.k === p.emo).name])];
-  const ev = S.events.map(e => `# ${e.t.toFixed(0)}초 ${e.kind === 'chat' ? '메시지' : '게임 ' + e.label}`);
+  const ev = S.events.map(e => `# ${e.t.toFixed(0)}초 ${e.kind === 'chat' ? '메시지' : e.kind === 'music' ? '음악 ' + (e.title || '') : '게임 ' + e.label}`);
   const blob = new Blob(['﻿' + rows.map(r => r.join(',')).join('\n') + '\n' + ev.join('\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mood-arcade-log.csv'; a.click(); URL.revokeObjectURL(a.href);
 }
@@ -1454,6 +1963,7 @@ $('#camBtn').onclick = startCamera;
 $('#camSel').onchange = switchCamera;
 $('#stopBtn').onclick = stopCamera;
 $('#calBtn').onclick = startCalibration;
+document.addEventListener('click', e => { const b = e.target.closest('[data-g2]'); if (b && !b.disabled) guideAction(b.dataset.g2); });
 $('#presets').onclick = e => { const b = e.target.closest('button'); if (!b || S.camOn) return; S.sim = b.dataset.k; renderPresets(); };
 $('#games').onclick = e => { const b = e.target.closest('.gbtn'); if (b) startGame(b.dataset.g); };
 $('#recPlay').onclick = e => startGame(e.currentTarget.dataset.g || recommendedGame());
@@ -1470,6 +1980,8 @@ function showTab(name, keepScroll) {
   if (!TABS.includes(name)) name = 'face';
   document.querySelectorAll('[role=tab]').forEach(b => { const on = b.dataset.tab === name; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== 'tab-' + name);
+  document.body.dataset.theme = name === 'music' ? 'cream' : name === 'game' ? 'game' : 'lux';
+  drawRussell();
   if (name !== 'game' && S.game) showGameHome(); // 다른 탭으로 가면 하던 게임은 정리
   if (name === 'log') { drawTimeline(); updateStats(); }
   if (name === 'music') renderMusic(false);
@@ -1495,23 +2007,37 @@ $('#sendForm').onsubmit = e => { e.preventDefault(); const i = $('#msgInput'); s
 $('#quick').onclick = e => { const b = e.target.closest('button'); if (b) sendChat(b.textContent); };
 $('#promptBox').addEventListener('toggle', () => { $('#promptView').textContent = buildSystemPrompt(S.lastSnapshot || snapshot('')); });
 $('#saveKey').onclick = () => {
-  const k = $('#apiKey').value.trim();
+  const k = $('#apiKey').value.trim(), y = $('#ytKey').value.trim();
   try {
-    sessionStorage.removeItem('ma_key'); localStorage.removeItem('ma_key');
-    if (k) ($('#remember').checked ? localStorage : sessionStorage).setItem('ma_key', k);
+    const store = $('#remember').checked ? localStorage : sessionStorage;
+    if (k) { sessionStorage.removeItem('ma_key'); localStorage.removeItem('ma_key'); store.setItem('ma_key', k); }
+    if (y) { sessionStorage.removeItem('ma_yt'); localStorage.removeItem('ma_yt'); store.setItem('ma_yt', y); }
   } catch (e) { /* 저장소를 못 쓰는 환경 */ }
-  $('#apiKey').value = ''; setKeyState();
+  $('#apiKey').value = ''; $('#ytKey').value = ''; setKeyState();
+  if (k || y) toast('키를 저장했어요');
   if (getKey()) { $('#settings').hidden = true; $('#keyBtn').setAttribute('aria-expanded', false); }
 };
 $('#model').onchange = setKeyState;
+$('#clearKeys').onclick = () => {
+  try { ['ma_key', 'ma_yt'].forEach(x => { sessionStorage.removeItem(x); localStorage.removeItem(x); }); } catch (_) {}
+  setKeyState(); toast('키를 모두 지웠어요');
+};
+$('#bgmPlay').onclick = bgmToggle; $('#bgmNext').onclick = () => bgmNext(true); $('#bgmPrev').onclick = bgmPrev; $('#bgmClose').onclick = bgmClose;
+$('#bgmVol').oninput = e => { if (BGM.player && BGM.player.setVolume) BGM.player.setVolume(+e.target.value); };
+$('#bgmMoodBtn').onclick = () => bgmStart(null);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-bgm]'); if (!b) return;
+  const o = JSON.parse(b.dataset.bgm), s = SONGS.find(x => x.a === o.a && x.t === o.t) || { ...o, m: o.m || curMusicMood(), w: '' };
+  bgmStart(s);
+});
 $('#csvBtn').onclick = exportCSV;
 $('#resetBtn').onclick = () => { S.timeline = []; S.events = []; S.t0 = performance.now(); S.gamesPlayed = 0; S.lastGame = null; S.prevChats = 0; try { sessionStorage.removeItem(LOG_KEY); } catch (_) {} setText('#logNote', ''); drawTimeline(); updateStats(); };
 window.addEventListener('pagehide', saveLog);
 window.addEventListener('resize', drawTimeline);
 setInterval(updateStats, 1000);
 
-loadLog();
-renderPresets(); renderGames(); setKeyState(); updateStats();
+loadLog(); loadProfile();
+renderPresets(); renderProf(); renderTests(); renderGames(); setKeyState(); updateStats();
 if (!getKey()) { $('#settings').hidden = false; $('#keyBtn').setAttribute('aria-expanded', true); }
 showTab(location.hash.slice(1) || 'face', true);
 addMsg('ai', '어서 오세요, 표정 오락실이에요 🦆 “표정 인식” 탭에서 카메라를 켜거나 시뮬레이션으로 기분을 골라 보세요. 오늘 어땠는지 편하게 말해 주시면, 표정과 말을 같이 보고 대답할게요.\n(저는 기분 전환을 돕는 도구라서 전문 상담을 대신할 수는 없어요.)', '<span class="mode">안내</span><br>');
