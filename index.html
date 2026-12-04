@@ -456,11 +456,48 @@ body[data-theme=game] .gbtn.rec{border-color:#ff7a5c;animation-name:neonc;box-sh
 @keyframes neonc{50%{box-shadow:0 0 0 1px rgba(255,122,92,.5),0 0 12px rgba(255,122,92,.75),0 0 30px rgba(255,122,92,.38)}}
 @media (prefers-reduced-motion:reduce){body[data-theme=game] .card,body[data-theme=game] .gbtn{animation:none}}
 
+
+/* ── 헤더 시계·날씨 ── */
+.nowbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 5px 4px 14px;font-size:13.5px;white-space:nowrap}
+.nowbar #clockDate{color:var(--ink2);font-weight:600}
+.nowbar #clockTime{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.wx{border:0;background:var(--soft);border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px;color:var(--ink)}
+.wx:hover{filter:brightness(.97)}
+body[data-theme=lux] .nowbar{border-color:rgba(212,175,55,.45)}
+body[data-theme=lux] .chip{background:#18214a;border-color:rgba(212,175,55,.3);color:var(--ink2)}
+body[data-theme=lux] .chip:hover{background:#212c5e}
+body[data-theme=lux] .chip[aria-pressed=true]{background:linear-gradient(135deg,#f6e3a0,#d4af37 60%,#b58b2a);border-color:#d4af37;color:#131b3a}
+body[data-theme=lux] .mh-emo{background:#1b2550}
+body[data-theme=lux] .nowbar #clockTime{color:#f1d98a}
+body[data-theme=lux] .wx{background:#1b2550}
+@media (max-width:1280px){.note{display:none}}
+@media (max-width:640px){.nowbar{order:5;width:100%;justify-content:space-between}}
+/* ── 영화 추천 ── */
+.movies{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mv{display:grid;gap:4px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--sh);min-width:0}
+body[data-theme=lux] .mv{border:1px solid rgba(212,175,55,.4);box-shadow:0 0 14px rgba(212,175,55,.08)}
+.mvtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.mvwhere{font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+.mvwhere.th{background:rgba(255,107,74,.14);color:#ff7a5c}
+.mvwhere.nf{background:rgba(229,9,20,.14);color:#ff4d57}
+.mvdate{font-size:12px;color:var(--muted);text-align:right}
+.mv b{font-size:16.5px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.mv small{color:var(--ink2);font-size:13px}
+.mv p{margin:4px 0 8px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.mv .links{display:flex;flex-wrap:wrap;gap:6px}
+.mv .links a{font-size:12.5px;font-weight:700;text-decoration:none;border-radius:8px;padding:4px 10px;background:var(--soft);color:var(--ink)}
+.mv .links a.hot{background:#ff6b4a;color:#fff}
+.mv .links a.nf{background:#e50914;color:#fff}
+.mvtip{margin:16px 0 0;padding:10px 14px;border-radius:12px;background:var(--soft);font-weight:700;font-size:14px}
+.quicklinks{display:flex;flex-wrap:wrap;gap:8px}
+.quicklinks a{text-decoration:none}
+
 @media (max-width:1080px){
   .facegrid,.chatgrid{grid-template-columns:1fr}
   .games{grid-template-columns:repeat(2,1fr)}
   .tools{grid-template-columns:repeat(3,1fr)}
   .songs{grid-template-columns:repeat(2,1fr)}
+  .movies{grid-template-columns:repeat(2,1fr)}
   .rechero{grid-template-columns:1fr}
   .rechero canvas.mini{max-width:420px}
   .note{display:none}
@@ -509,6 +546,7 @@ body[data-theme=game] .gbtn.rec{border-color:#ff7a5c;animation-name:neonc;box-sh
   .result .cmp{grid-template-columns:1fr}
   .result .arrow{transform:rotate(90deg)}
   .songs{grid-template-columns:1fr}
+  .movies{grid-template-columns:1fr}
   .filters .row{flex-direction:column;align-items:flex-start;gap:6px}
   .musichero{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
@@ -532,6 +570,7 @@ body[data-theme=game] .gbtn.rec{border-color:#ff7a5c;animation-name:neonc;box-sh
         </div>
       </div>
       <span class="spacer"></span>
+      <div class="nowbar" aria-label="날짜, 시각, 날씨"><span id="clockDate"></span><b id="clockTime"></b><button class="wx" id="wx" type="button" title="날씨 새로고침">📍 위치 확인 중…</button></div>
       <div class="note"><span title="얼굴 영상은 브라우저 안에서만 분석되고 어디에도 전송·저장되지 않습니다">🔒 얼굴 영상은 기기 안에서만 처리</span><span title="정서 보조 도구이며 전문 상담을 대체하지 않습니다">⚠ 전문 상담 대체 불가</span></div>
       <button class="keybtn" id="keyBtn" type="button" aria-expanded="false" aria-controls="settings">🔑 AI 설정 <span id="keyState" class="pill">키 없음</span></button>
     </div>
@@ -562,6 +601,7 @@ body[data-theme=game] .gbtn.rec{border-color:#ff7a5c;animation-name:neonc;box-sh
       <button role="tab" type="button" data-tab="chat" aria-selected="false">💬 오리와 대화</button>
       <button role="tab" type="button" data-tab="game" aria-selected="false">🎮 게임</button>
       <button role="tab" type="button" data-tab="music" aria-selected="false">🎵 노래 추천</button>
+      <button role="tab" type="button" data-tab="movie" aria-selected="false">🎬 영화 추천</button>
     </div>
     <div class="now" title="지금 인식된 표정"><span class="e" id="nowEmoji">😌</span><b id="nowName">평온</b><span class="p" id="nowPct">0%</span></div>
   </div>
@@ -675,6 +715,36 @@ body[data-theme=game] .gbtn.rec{border-color:#ff7a5c;animation-name:neonc;box-sh
     <p class="srcnote">곡 목록은 멜론 2025 연간 차트·2026 상반기 결산 인기곡과 오래 사랑받는 곡에서 골랐어요. ▶ YouTube Music 버튼을 누르면 그 곡 검색 화면이 바로 열려요 (휴대폰에선 앱으로 열려요).</p>
   </section>
 
+  <!-- ②-3 영화 추천 -->
+  <section class="panel" id="tab-movie" role="tabpanel" aria-label="영화 추천" hidden>
+    <div class="card">
+      <div class="musichero">
+        <div class="mh-emo" id="mvEmoji">😌</div>
+        <div><span class="eyebrow" id="mvEyebrow">지금 표정</span><div class="mh-title" id="mvTitle"></div><span class="muted" id="mvDesc"></span></div>
+      </div>
+      <div class="filters">
+        <div class="row"><span class="k">분위기</span><div class="chips" id="mvMoodChips"></div></div>
+        <div class="row"><span class="k">어디서</span><div class="chips" id="mvWhereChips"></div></div>
+      </div>
+      <p class="mvtip" id="mvTip" hidden></p>
+    </div>
+    <div class="secthead" style="margin-top:26px"><h2>지금 기분에 맞는 영화</h2><small id="mvCount"></small></div>
+    <div class="movies" id="movies"></div>
+    <div class="secthead" style="margin-top:26px"><h2>다른 영화도 둘러보기</h2></div>
+    <div class="movies" id="moviesRest"></div>
+    <div class="card" style="margin-top:26px">
+      <div class="cardhead"><h2>바로가기</h2><small>상영시간표와 예매, 넷플릭스로 바로 이동해요</small></div>
+      <div class="quicklinks">
+        <a class="btn" href="https://www.megabox.co.kr/booking" target="_blank" rel="noopener">🎟 메가박스 예매</a>
+        <a class="btn" href="https://www.cgv.co.kr/" target="_blank" rel="noopener">🎟 CGV</a>
+        <a class="btn" href="https://www.lottecinema.co.kr/NLCHS/" target="_blank" rel="noopener">🎟 롯데시네마</a>
+        <a class="btn" href="https://search.naver.com/search.naver?query=%EC%98%81%ED%99%94+%EC%83%81%EC%98%81%EC%8B%9C%EA%B0%84%ED%91%9C" target="_blank" rel="noopener">🔎 내 주변 상영시간표</a>
+        <a class="btn" href="https://www.netflix.com/browse" target="_blank" rel="noopener">🍿 넷플릭스</a>
+      </div>
+    </div>
+    <p class="srcnote">극장 목록은 2026년 12월 5일 기준 상영 중이거나 12월 개봉 예정인 작품이에요(영화진흥위원회 통합전산망 11월 집계·배급사 발표 기사 참고). 상영 여부와 넷플릭스 공개 작품은 바뀔 수 있으니 링크에서 확인해 주세요.</p>
+  </section>
+
   <!-- ③ 대화 -->
   <section class="panel" id="tab-chat" role="tabpanel" aria-label="오리와 대화" hidden>
     <div class="chatgrid">
@@ -755,6 +825,7 @@ body[data-theme=game] .gbtn.rec{border-color:#ff7a5c;animation-name:neonc;box-sh
     <p><b>🔒 생체 데이터 보호</b> — 카메라 영상과 얼굴 랜드마크는 이 브라우저 안(메모리)에서만 분석되며 서버로 보내거나 저장하지 않습니다. 감정 수치 기록만 이 탭의 sessionStorage에 잠시 보관되고, 탭을 닫으면 지워집니다. AI에게는 얼굴 사진이 아니라 감정 수치(감정 이름·Valence·Arousal)와 내가 쓴 글만 전달됩니다.</p>
     <p><b>⚠ 이용 안내</b> — 표정 오락실은 기분 전환을 돕는 보조 도구이며 의료 진단이나 전문 심리상담을 대신할 수 없습니다. 힘든 마음이 오래 계속되면 학생상담센터나 전문가와 이야기해 보세요. 위기 상황에서는 자살예방상담전화 <b>109</b>(24시간)로 연락할 수 있습니다.</p>
     <p><b>🔑 API 키</b> — Gemini·YouTube 키는 코드에 들어 있지 않으며, 입력한 키는 이 탭(sessionStorage) 또는 선택 시 이 기기(localStorage)에만 보관됩니다. 배경음악은 YouTube 플레이어로 재생되며 YouTube 이용약관이 적용됩니다.</p>
+    <p><b>📍 위치</b> — 날씨를 보여 주려고 위치 권한을 요청합니다. 좌표는 약 1km 단위로 줄여 날씨(Open-Meteo)와 지명(BigDataCloud) 조회에만 쓰고 저장하지 않습니다. 허용하지 않으면 서울 날씨를 보여 줍니다.</p>
   </div>
 </footer>
 
@@ -878,6 +949,7 @@ const S = {
   timeline: [], events: [], t0: performance.now(), lastSample: 0, lastUI: 0,
   chat: [], incongruent: null, lastTextV: null,
   game: null, lastGame: null, gamesPlayed: 0, busy: false,
+  mvMood: 'auto', mvWhere: 'all', mvShown: null, mvPend: null, weather: null,
   musicMood: 'auto', musicGenre: 'all', musicShown: null, musicPend: null, musicKey: null, musicPick: [],
   dom: 5, domPend: null, fs: null, u: null, quality: null, lum: null, lumT: 0, alpha: .3, profile: null, tests: [], guide: null,
 };
@@ -1270,6 +1342,7 @@ function updateUI() {
   if ($('#promptBox').open) $('#promptView').textContent = buildSystemPrompt(S.lastSnapshot || snapshot(''));
   if (S.game && S.game.onUI) S.game.onUI();
   musicAutoUpdate();
+  movieAutoUpdate();
 }
 
 const rc = document.getElementById('russell'), rctx = rc.getContext('2d');
@@ -1358,6 +1431,7 @@ function buildSystemPrompt(s) {
 - 표정-말 불일치(isIncongruent): ${s.inc ? 'true — ' + s.inc.desc : 'false'}
 - 최근 30초 정서 추세: ${trendText()}
 - 최근에 한 미니게임: ${S.lastGame ? `${S.lastGame.name} (Valence ${fmt(S.lastGame.before.v)} → ${fmt(S.lastGame.after.v)})` : '없음'}
+- 지금 날씨: ${S.weather ? `${S.weather.place} ${S.weather.temp}°, ${S.weather.tx}` : '알 수 없음'} (어울릴 때만 가볍게 언급)
 
 [응답 모드: ${s.mode}]
 ${MODE_GUIDE[s.mode]}
@@ -2361,6 +2435,134 @@ function openSettings(focusSel) {
 }
 
 /* =========================================================
+   9-4. 영화 추천 (표정 → 분위기 → 극장·넷플릭스)
+   목록 기준일: 2026-12-05 (극장 상영·개봉 예정작, 넷플릭스에서 볼 수 있는 영화)
+   ========================================================= */
+const MV_MOODS = {
+  up:      { icon: '⚡', name: '신나게',       desc: '화려하고 시원한 블록버스터·애니로 기분 끌어올리기' },
+  vent:    { icon: '🔥', name: '몰입해서 잊기', desc: '긴장감 있는 스릴러·액션에 푹 빠져 잡생각 날리기' },
+  calm:    { icon: '🌙', name: '마음 편하게',   desc: '귀엽고 따뜻해서 부담 없이 보는 영화' },
+  comfort: { icon: '🫂', name: '위로받기',     desc: '마음을 토닥여 주는 드라마·로맨스' },
+  chill:   { icon: '☕', name: '느긋하게',     desc: '가볍게 웃고 설레는 로코·추리' },
+};
+// where: theater(극장) · netflix · m: 분위기 · d: 개봉/공개 정보
+const MOVIES = [
+  { t: '어벤져스: 둠스데이', where: 'theater', m: 'up', g: '히어로 액션', who: '루소 형제 연출', d: '12월 16일 개봉', w: '로버트 다우니 주니어가 닥터 둠으로 돌아오는 마블 신작' },
+  { t: '헝거게임: 50번째 추첨의 날', where: 'theater', m: 'up', g: 'SF 액션', who: '헝거게임 시리즈', d: '상영 중', w: '시리즈 프리퀄, 11월 박스오피스 10위권' },
+  { t: '폭설', where: 'theater', m: 'vent', g: '미스터리 드라마', who: '김윤석·구교환', d: '상영 중 (11월 18일 개봉)', w: '폭설로 고립된 기차역의 89분 심리전, 11월 박스오피스 1위' },
+  { t: '듄: 파트 3', where: 'theater', m: 'vent', g: 'SF 대서사', who: '드니 빌뇌브 · 티모시 샬라메', d: '12월 16일 개봉 (한국 세계 최초)', w: '듄 시리즈의 마지막 이야기' },
+  { t: '극장판 치이카와: 인어 섬의 비밀', where: 'theater', m: 'calm', g: '애니메이션', who: '치이카와', d: '상영 중', w: '보기만 해도 마음이 몽글해지는 극장판, 11월 박스오피스 2위' },
+  { t: '극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스', where: 'theater', m: 'calm', g: '애니메이션', who: '짱구', d: '12월 3일 개봉', w: '아무 생각 없이 웃고 싶을 때' },
+  { t: '실연당한 사람들을 위한 일곱 시 조찬모임', where: 'theater', m: 'comfort', g: '드라마·로맨스', who: '수지·이진욱', d: '12월 30일 개봉', w: '이별의 상처를 아침밥처럼 따뜻하게 다독이는 이야기' },
+  { t: '러브 와이파이 궁', where: 'theater', m: 'chill', g: '판타지 로맨틱 코미디', who: '영훈·이루다·김동준', d: '상영 중 (CGV 단독)', w: '스마트폰으로 200년 전 궁녀와 연결되는 웹툰 원작 로코' },
+  { t: '케이팝 데몬 헌터스', where: 'netflix', m: 'up', g: '애니메이션·뮤지컬', who: '넷플릭스 오리지널', d: '넷플릭스', w: '신나는 노래와 액션으로 기분 전환하기 좋은 애니' },
+  { t: '백 인 액션', where: 'netflix', m: 'up', g: '액션 코미디', who: '카메론 디아즈·제이미 폭스', d: '넷플릭스', w: '은퇴한 스파이 부부의 유쾌한 복귀전' },
+  { t: '길복순', where: 'netflix', m: 'vent', g: '액션', who: '전도연·설경구', d: '넷플릭스', w: '킬러이자 엄마의 시원한 액션' },
+  { t: '캐리온', where: 'netflix', m: 'vent', g: '액션 스릴러', who: '태런 에저튼', d: '넷플릭스', w: '크리스마스이브 공항에서 벌어지는 긴박한 스릴러' },
+  { t: '나의 문어 선생님', where: 'netflix', m: 'calm', g: '자연 다큐멘터리', who: '넷플릭스 오리지널', d: '넷플릭스', w: '바닷속 장면을 보며 숨이 천천히 느려지는 다큐' },
+  { t: '나니아', where: 'netflix', m: 'calm', g: '판타지', who: '그레타 거윅 연출', d: '12월 25일 넷플릭스 공개 예정', w: '연말에 담요 덮고 보기 좋은 판타지 모험' },
+  { t: '20세기 소녀', where: 'netflix', m: 'comfort', g: '첫사랑 로맨스', who: '김유정·변우석', d: '넷플릭스', w: '1999년의 풋풋한 첫사랑, 보고 나면 마음이 따뜻해져요' },
+  { t: '기예르모 델토로의 피노키오', where: 'netflix', m: 'comfort', g: '스톱모션 애니메이션', who: '기예르모 델토로', d: '넷플릭스', w: '상실과 사랑을 다정하게 그린 어른을 위한 동화' },
+  { t: '웨이크 업 데드 맨: 나이브스 아웃 미스터리', where: 'netflix', m: 'chill', g: '추리', who: '라이언 존슨 · 다니엘 크레이그', d: '넷플릭스', w: '느긋하게 범인 맞히며 보는 추리극' },
+];
+const MV_WHERE = { all: '전체', theater: '🎟 극장', netflix: '🍿 넷플릭스' };
+function movieCard(v) {
+  const q = encodeURIComponent(v.t), th = v.where === 'theater';
+  const links = th
+    ? `<a class="hot" href="https://search.naver.com/search.naver?query=${encodeURIComponent(v.t + ' 상영시간표')}" target="_blank" rel="noopener">🎟 상영시간·예매</a><a href="https://www.megabox.co.kr/booking" target="_blank" rel="noopener">메가박스</a><a href="https://www.cgv.co.kr/" target="_blank" rel="noopener">CGV</a><a href="https://www.lottecinema.co.kr/NLCHS/" target="_blank" rel="noopener">롯데시네마</a>`
+    : `<a class="nf" href="https://www.netflix.com/search?q=${q}" target="_blank" rel="noopener">▶ 넷플릭스에서 보기</a>`;
+  return `<div class="mv"><div class="mvtop"><span class="mvwhere ${th ? 'th' : 'nf'}">${th ? '🎟 극장' : '🍿 넷플릭스'}</span><span class="mvdate">${esc(v.d)}</span></div>
+    <b>${esc(v.t)}</b><small>${esc(v.g)} · ${esc(v.who)}</small><p>${esc(v.w)}</p>
+    <div class="links">${links}<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.t + ' 예고편')}" target="_blank" rel="noopener">예고편</a></div></div>`;
+}
+function renderMovies() {
+  const mk = S.mvMood === 'auto' ? faceMood() : S.mvMood, m = MV_MOODS[mk], e = EMO[domIdx()], auto = S.mvMood === 'auto';
+  S.mvShown = mk; S.mvPend = null;
+  setText('#mvEmoji', auto ? e.emoji : m.icon);
+  setText('#mvEyebrow', auto ? `지금 표정 · ${e.name} → 오늘은 이런 영화 어때요?` : '직접 고른 분위기');
+  setText('#mvTitle', `${m.icon} ${m.name}`); setText('#mvDesc', m.desc);
+  $('#mvMoodChips').innerHTML = [['auto', '😊 내 표정대로'], ...Object.entries(MV_MOODS).map(([k, x]) => [k, `${x.icon} ${x.name}`])]
+    .map(([k, n]) => `<button type="button" class="chip" data-mvmood="${k}" aria-pressed="${S.mvMood === k}">${n}</button>`).join('');
+  $('#mvWhereChips').innerHTML = Object.entries(MV_WHERE).map(([k, n]) => `<button type="button" class="chip" data-mvwhere="${k}" aria-pressed="${S.mvWhere === k}">${n}</button>`).join('');
+  const inWhere = v => S.mvWhere === 'all' || v.where === S.mvWhere;
+  const pick = MOVIES.filter(v => v.m === mk && inWhere(v)), rest = MOVIES.filter(v => v.m !== mk && inWhere(v));
+  $('#movies').innerHTML = pick.map(movieCard).join('') || '<p class="muted">이 조건에 맞는 영화가 없어요. 아래 다른 영화를 둘러보세요.</p>';
+  $('#moviesRest').innerHTML = rest.map(movieCard).join('');
+  setText('#mvCount', `${pick.length}편`);
+  movieWxTip();
+}
+function movieWxTip() {
+  const w = S.weather, el = $('#mvTip'); if (!el) return;
+  const wet = w && [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99].includes(w.code);
+  const cold = w && w.temp <= -3;
+  el.hidden = !(wet || cold);
+  if (wet) el.textContent = `${w.em} 지금 ${w.place}에 ${w.tx} 소식이 있어요. 오늘은 집에서 넷플릭스로 보는 건 어때요?`;
+  else if (cold) el.textContent = `🥶 지금 ${w.place}은(는) ${w.temp}°로 많이 추워요. 따뜻하게 집에서 보는 것도 좋아요.`;
+}
+function movieAutoUpdate() {
+  if ($('#tab-movie').hidden || S.mvMood !== 'auto') return;
+  const fm = faceMood(), e = EMO[domIdx()];
+  setText('#mvEmoji', e.emoji); setText('#mvEyebrow', `지금 표정 · ${e.name} → 오늘은 이런 영화 어때요?`);
+  if (fm === S.mvShown) { S.mvPend = null; return; }
+  if (!S.mvPend || S.mvPend.k !== fm) S.mvPend = { k: fm, t: performance.now() };
+  else if (performance.now() - S.mvPend.t > 1500) renderMovies();
+}
+
+/* =========================================================
+   9-5. 날짜·시계 · 위치 기반 날씨 (Open-Meteo, 키 필요 없음)
+   위치 좌표는 소수점 둘째 자리(약 1km)로 줄여서 날씨·지명 조회에만 씀
+   ========================================================= */
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+function tickClock() {
+  const d = new Date();
+  setText('#clockDate', `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`);
+  setText('#clockTime', d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }));
+}
+function wxInfo(code, day) {
+  if (code === 0) return [day ? '☀️' : '🌙', '맑음'];
+  if (code <= 2) return [day ? '🌤️' : '☁️', '구름 조금'];
+  if (code === 3) return ['☁️', '흐림'];
+  if (code === 45 || code === 48) return ['🌫️', '안개'];
+  if (code >= 51 && code <= 57) return ['🌦️', '이슬비'];
+  if (code >= 61 && code <= 67) return ['🌧️', '비'];
+  if (code >= 71 && code <= 77) return ['🌨️', '눈'];
+  if (code >= 80 && code <= 82) return ['🌦️', '소나기'];
+  if (code === 85 || code === 86) return ['🌨️', '눈 소나기'];
+  if (code >= 95) return ['⛈️', '뇌우'];
+  return ['🌡️', '날씨'];
+}
+async function loadWeather(force) {
+  if (!force) {
+    try { const c = JSON.parse(sessionStorage.getItem('ma_wx') || 'null'); if (c && Date.now() - c.at < 30 * 60e3) { S.weather = c; renderWx(); return; } } catch (_) {}
+  }
+  setText('#wx', '📍 위치 확인 중…');
+  const pos = await new Promise(res => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(p => res(p.coords), () => res(null), { timeout: 8000, maximumAge: 600000 });
+  });
+  const lat = pos ? +pos.latitude.toFixed(2) : 37.57, lon = pos ? +pos.longitude.toFixed(2) : 126.98;
+  try {
+    const [w, g] = await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+      pos ? fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ko`).then(r => r.json()).catch(() => null) : null,
+    ]);
+    const c = w.current, [em, tx] = wxInfo(c.weather_code, c.is_day);
+    const place = pos ? ((g && (g.locality || g.city || g.principalSubdivision)) || '내 위치') : '서울';
+    S.weather = { at: Date.now(), place, approx: !pos, code: c.weather_code, em, tx,
+      temp: Math.round(c.temperature_2m), feels: Math.round(c.apparent_temperature),
+      hi: Math.round(w.daily.temperature_2m_max[0]), lo: Math.round(w.daily.temperature_2m_min[0]) };
+    try { sessionStorage.setItem('ma_wx', JSON.stringify(S.weather)); } catch (_) {}
+    renderWx();
+  } catch (e) { setText('#wx', '🌐 날씨 불러오기 실패 · 다시'); }
+}
+function renderWx() {
+  const w = S.weather; if (!w) return;
+  setText('#wx', `${w.em} ${w.place}${w.approx ? '(기본)' : ''} ${w.temp}° ${w.tx}`);
+  $('#wx').title = `체감 ${w.feels}° · 최고 ${w.hi}° / 최저 ${w.lo}°${w.approx ? ' · 위치 권한이 없어 서울 기준이에요' : ''} · 눌러서 새로고침`;
+  movieWxTip();
+}
+
+/* =========================================================
    10. 감정 맞춤 뽑기 (추천 2 + 생성 4, 노래는 별도 탭)
    ========================================================= */
 const TOOLS = [
@@ -2497,7 +2699,7 @@ $('#stage').addEventListener('click', e => {
   else if (b.dataset.act === 'chat') { showGameHome(); showTab('chat'); $('#msgInput').focus(); }
 });
 /* 탭 이동 */
-const TABS = ['face', 'tools', 'log', 'chat', 'game', 'music'];
+const TABS = ['face', 'tools', 'log', 'chat', 'game', 'music', 'movie'];
 function showTab(name, keepScroll) {
   if (!TABS.includes(name)) name = 'face';
   document.querySelectorAll('[role=tab]').forEach(b => { const on = b.dataset.tab === name; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
@@ -2507,6 +2709,7 @@ function showTab(name, keepScroll) {
   if (name !== 'game' && S.game) showGameHome(); // 다른 탭으로 가면 하던 게임은 정리
   if (name === 'log') { drawTimeline(); updateStats(); }
   if (name === 'music') renderMusic(false);
+  if (name === 'movie') renderMovies();
   if (name === 'chat') { const l = $('#chatlog'); l.scrollTop = l.scrollHeight; }
   try { history.replaceState(null, '', '#' + name); } catch (_) {}
   if (!keepScroll) window.scrollTo({ top: 0 });
@@ -2547,6 +2750,11 @@ $('#clearKeys').onclick = () => {
 $('#bgmPlay').onclick = bgmToggle; $('#bgmNext').onclick = () => bgmNext(true); $('#bgmPrev').onclick = bgmPrev; $('#bgmClose').onclick = bgmClose;
 $('#bgmVol').oninput = e => { if (BGM.player && BGM.player.setVolume) BGM.player.setVolume(+e.target.value); };
 $('#bgmMoodBtn').onclick = () => bgmStart(null);
+$('#mvMoodChips').onclick = e => { const b = e.target.closest('[data-mvmood]'); if (b) { S.mvMood = b.dataset.mvmood; renderMovies(); } };
+$('#mvWhereChips').onclick = e => { const b = e.target.closest('[data-mvwhere]'); if (b) { S.mvWhere = b.dataset.mvwhere; renderMovies(); } };
+$('#wx').onclick = () => loadWeather(true);
+tickClock(); setInterval(tickClock, 1000);
+loadWeather(false);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-bgm]'); if (!b) return;
   const o = JSON.parse(b.dataset.bgm), s = SONGS.find(x => x.a === o.a && x.t === o.t) || { ...o, m: o.m || curMusicMood(), w: '' };
