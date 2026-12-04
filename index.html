@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>표정 오락실 — Mood Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fff4e2; --card:#fffdf8; --ink:#2b2340; --ink2:#5a5272; --muted:#8a839c;
+  --tomato:#ff6b4a; --mint:#2fbf8f; --sun:#ffc23c; --lilac:#9b8cff; --sky:#5b8def; --pink:#ff8fb1;
+  --accent:#ff6b4a;
+  --r:18px; --bd:2.5px solid var(--ink); --sh:5px 5px 0 var(--ink);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Gowun Dodum',system-ui,sans-serif;color:var(--ink);font-size:15px;line-height:1.6;
+  background-color:var(--paper);
+  background-image:radial-gradient(rgba(43,35,64,.13) 1.2px,transparent 1.3px);background-size:22px 22px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+
+/* ── 상단 ── */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:18px 0 6px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .mark{width:54px;height:54px;border:var(--bd);border-radius:14px;background:var(--sun);box-shadow:4px 4px 0 var(--ink);display:grid;place-items:center}
+.logo h1{margin:0;font-size:34px;line-height:1}
+.logo p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}
+.top .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-size:13px;background:var(--card)}
+.pill.warn{background:#ffe3dc}
+.pill.ok{background:#d9f5ea}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:10px 0 18px;padding:12px 16px;background:var(--card);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh)}
+.bar label{font-family:'Jua';font-size:15px}
+.bar input[type=password]{width:230px;border:2px solid var(--ink);border-radius:10px;padding:6px 10px;background:#fff}
+.bar select{border:2px solid var(--ink);border-radius:10px;padding:6px 8px;background:#fff}
+.bar small{color:var(--muted)}
+.btn{border:2px solid var(--ink);border-radius:12px;background:var(--card);padding:6px 14px;font-family:'Jua';font-size:15px;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.mint{background:var(--mint);color:#fff}
+.btn.sun{background:var(--sun)}
+.btn.small{padding:3px 10px;font-size:13.5px;box-shadow:2px 2px 0 var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:2px 2px 0 var(--ink)}
+
+/* ── 격자 ── */
+.grid{display:grid;grid-template-columns:5fr 7fr;gap:22px;margin-bottom:22px}
+.card{background:var(--card);border:var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px;min-width:0;position:relative}
+.card h2{margin:0;font-size:22px;display:flex;align-items:center;gap:10px}
+.card h2 .no{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid var(--ink);border-radius:9px;background:var(--sun);font-size:16px}
+.card .sub{margin:2px 0 12px;color:var(--ink2);font-size:13.5px}
+
+/* 카메라 */
+.screen{position:relative;border:var(--bd);border-radius:14px;overflow:hidden;background:#2b2340;aspect-ratio:4/3}
+.screen video,.screen canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.screen .hud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:12px;background:rgba(255,253,248,.94);border:2px solid var(--ink);border-radius:12px;padding:8px 12px}
+.screen .hud .emo{font-size:34px;line-height:1}
+.screen .hud b{font-family:'Jua';font-size:22px;font-weight:400}
+.screen .hud .pct{margin-left:auto;font-family:'Jua';font-size:24px}
+.screen .tag{position:absolute;top:10px;left:10px;background:var(--ink);color:#fff;border-radius:8px;padding:2px 10px;font-size:12.5px}
+.screen .tag.r{left:auto;right:10px;background:var(--mint)}
+.screen .msg{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:20px;font-size:15px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.presets{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.presets button{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:6px 2px;font-size:12.5px;line-height:1.3}
+.presets button span{display:block;font-size:20px}
+.presets button.on{background:var(--sun)}
+.minihead{font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.probs{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px}
+.prob{display:grid;grid-template-columns:62px 1fr 38px;align-items:center;gap:6px;font-size:13.5px}
+.prob .tr{height:12px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
+.prob .fl{height:100%;transition:width .15s}
+.prob .v{text-align:right;font-family:'Jua'}
+.aus{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px;font-size:11px;text-align:center}
+.aus div{border:1.5px dashed var(--ink2);border-radius:8px;padding:3px 2px;color:var(--ink2)}
+.aus b{display:block;font-family:'Jua';font-weight:400;font-size:14px;color:var(--ink)}
+
+/* 채팅 */
+.chatcard{display:flex;flex-direction:column}
+.congru{display:flex;align-items:center;gap:12px;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;margin-bottom:12px;background:#d9f5ea;transition:background .3s}
+.congru.bad{background:#ffe0d6}
+.congru.none{background:#f1eee6}
+.congru .ic{font-size:28px}
+.congru b{font-family:'Jua';font-weight:400;font-size:17px;display:block}
+.congru small{color:var(--ink2)}
+.chatlog{flex:1;min-height:300px;max-height:430px;overflow-y:auto;border:2px solid var(--ink);border-radius:14px;padding:12px;background:repeating-linear-gradient(#fff,#fff 30px,#fbf6ec 30px,#fbf6ec 31px)}
+.msgrow{display:flex;gap:8px;margin:0 0 12px;align-items:flex-end}
+.msgrow.me{justify-content:flex-end}
+.ava{flex:0 0 36px;height:36px;border:2px solid var(--ink);border-radius:10px;background:var(--sun);display:grid;place-items:center;font-size:19px}
+.bub{max-width:78%;border:2px solid var(--ink);border-radius:14px 14px 14px 4px;padding:8px 12px;background:#fff;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.me .bub{border-radius:14px 14px 4px 14px;background:var(--lilac);color:#fff}
+.bub .meta{display:block;font-size:11.5px;opacity:.85;margin-bottom:3px}
+.bub .mode{display:inline-block;font-size:11.5px;border:1.5px solid var(--ink);border-radius:999px;padding:0 8px;margin-bottom:4px;background:var(--paper)}
+.bub.err{background:#ffe0d6}
+.typing{opacity:.6}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.quick button{border:2px solid var(--ink);border-radius:999px;background:var(--paper);padding:2px 12px;font-size:13px}
+.send{display:flex;gap:8px}
+.send input{flex:1;border:2px solid var(--ink);border-radius:12px;padding:9px 12px;background:#fff;min-width:0}
+details.prompt{margin-top:12px;border:2px dashed var(--ink2);border-radius:12px;padding:8px 12px;background:#fdfaf3}
+details.prompt summary{cursor:pointer;font-family:'Jua';font-size:15px}
+details.prompt pre{white-space:pre-wrap;font-size:12px;line-height:1.55;margin:8px 0 0;max-height:260px;overflow:auto;background:#fff;border:1.5px solid #e2dccd;border-radius:8px;padding:10px;font-family:ui-monospace,Consolas,monospace}
+
+/* 러셀 */
+.russell{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.russell canvas{width:320px;height:320px;border:var(--bd);border-radius:14px;background:#fff}
+.vabox{display:grid;gap:10px}
+.va{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:#fff}
+.va .row{display:flex;justify-content:space-between;font-size:13.5px}
+.va .row b{font-family:'Jua';font-weight:400;font-size:18px}
+.va .tr{height:10px;border:2px solid var(--ink);border-radius:6px;background:#f1eee6;position:relative;margin-top:4px;overflow:hidden}
+.va .tr i{position:absolute;top:0;bottom:0;left:50%;background:var(--accent)}
+.quad{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.quad b{font-family:'Jua';font-weight:400;font-size:19px;display:block}
+
+/* 오락실 */
+.games{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gbtn{border:2px solid var(--ink);border-radius:14px;background:#fff;padding:10px 8px;text-align:center;box-shadow:3px 3px 0 var(--ink);position:relative}
+.gbtn .gi{font-size:30px;display:block}
+.gbtn b{font-family:'Jua';font-weight:400;font-size:16px;display:block}
+.gbtn small{color:var(--ink2);font-size:12px;line-height:1.35;display:block}
+.gbtn.rec{background:#fff3c4}
+.gbtn.rec::after{content:"추천";position:absolute;top:-10px;right:-6px;background:var(--tomato);color:#fff;border:2px solid var(--ink);border-radius:999px;font-family:'Jua';font-size:12px;padding:0 8px}
+.stage{margin-top:14px;border:var(--bd);border-radius:14px;min-height:300px;background:#fffaf0;position:relative;overflow:hidden;user-select:none}
+.stage .idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--ink2);padding:20px}
+.stage .hudline{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:2px solid var(--ink);background:var(--card);font-family:'Jua';font-size:16px}
+.result{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:16px;padding:14px;border:2px solid var(--ink);border-radius:14px;background:#fff}
+.result .side{text-align:center}
+.result .side b{font-family:'Jua';font-weight:400;font-size:22px;display:block}
+.result .arrow{font-family:'Jua';font-size:26px}
+.result .gain{grid-column:1/-1;text-align:center;font-family:'Jua';font-size:18px}
+/* 뽁뽁이 */
+.wrapgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:16px}
+.wrapgrid button{aspect-ratio:1;border-radius:50%;border:2px solid #a8c7e8;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#dbeeff 40%,#b9dcfb 100%);box-shadow:inset -3px -4px 0 rgba(80,130,190,.2)}
+.wrapgrid button.pop{background:#eef5fb;border-style:dashed;box-shadow:none;transform:scale(.86);transition:transform .1s}
+/* 숨 풍선 */
+.breath{display:grid;place-items:center;padding:16px;min-height:250px}
+.balloon{width:120px;height:140px;border-radius:50% 50% 48% 48%;background:radial-gradient(circle at 35% 30%,#fff7 0 12%,transparent 13%),var(--pink);border:2.5px solid var(--ink);transform:scale(.6);transition:transform linear;position:relative}
+.balloon::after{content:"";position:absolute;left:50%;bottom:-40px;width:2px;height:40px;background:var(--ink)}
+.breath .phase{font-family:'Jua';font-size:26px;margin-top:46px}
+.breath .cnt{font-size:14px;color:var(--ink2)}
+/* 웃음 정원 */
+.garden{display:flex;justify-content:space-around;align-items:flex-end;height:210px;padding:0 20px;border-bottom:8px solid #8fcf7a;margin:0 0 6px}
+.flower{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.flower .head{font-size:16px;transition:font-size .2s;line-height:1}
+.flower .stem{width:5px;background:#5aa64a;border-radius:3px;transition:height .2s}
+.smilemeter{margin:6px 16px 12px;height:16px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff}
+.smilemeter i{display:block;height:100%;background:var(--sun);width:0;transition:width .1s}
+/* 별똥별 */
+.sky{position:relative;height:250px;background:linear-gradient(#2b2340,#4a3f6b);overflow:hidden}
+.sky .star{position:absolute;font-size:30px;line-height:1;cursor:pointer;filter:drop-shadow(0 0 6px #ffe58a)}
+
+/* 도구 */
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tools button{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px 4px;font-size:13px;line-height:1.3;box-shadow:2px 2px 0 var(--ink)}
+.tools button span{display:block;font-size:22px}
+.toolout{margin-top:12px;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;background:#fff;min-height:110px;white-space:pre-wrap}
+.toolout h3{margin:0 0 6px;font-size:18px}
+.swatch{display:inline-block;width:46px;height:46px;border:2px solid var(--ink);border-radius:10px;vertical-align:middle;margin-right:10px}
+
+/* 타임라인 */
+.tl canvas{width:100%;height:240px;border:var(--bd);border-radius:14px;background:#fff;display:block}
+.tl .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:8px 0 0;color:var(--ink2)}
+.tl .legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.tl .legend i.d{border-top-style:dashed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.stats div{border:2px solid var(--ink);border-radius:12px;padding:6px 10px;background:#fff;font-size:12.5px;color:var(--ink2)}
+.stats b{display:block;font-family:'Jua';font-weight:400;font-size:20px;color:var(--ink)}
+
+footer{margin:10px 0 40px;padding:16px 18px;border:2px dashed var(--ink2);border-radius:var(--r);background:rgba(255,253,248,.8);font-size:13.5px;color:var(--ink2)}
+footer b{color:var(--ink)}
+
+@media (max-width:980px){
+  .grid{grid-template-columns:1fr}
+  .games{grid-template-columns:repeat(2,1fr)}
+  .tools{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .logo h1{font-size:28px}
+  .presets{grid-template-columns:repeat(3,1fr)}
+  .probs{grid-template-columns:1fr}
+  .aus{grid-template-columns:repeat(3,1fr)}
+  .russell{grid-template-columns:1fr}
+  .russell canvas{width:100%;height:auto;aspect-ratio:1}
+  .bar input[type=password]{width:100%}
+  .wrapgrid{grid-template-columns:repeat(6,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .bub{max-width:88%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="logo">
+    <div class="mark" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 30 30"><rect x="3" y="9" width="24" height="15" rx="7" fill="#fff" stroke="#2b2340" stroke-width="2.5"/><circle cx="10" cy="16.5" r="2.6" fill="#2b2340"/><circle cx="20" cy="14.5" r="1.8" fill="#ff6b4a"/><circle cx="23" cy="18" r="1.8" fill="#2fbf8f"/><path d="M15 9V4" stroke="#2b2340" stroke-width="2.5" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h1>표정 오락실</h1>
+      <p>지친 얼굴로 들어와서, 한 판 하고 웃으며 나가는 곳 · Mood Arcade</p>
+    </div>
+  </div>
+  <span class="spacer"></span>
+  <span class="pill ok" title="얼굴 영상은 브라우저 안에서만 분석되고 어디에도 전송·저장되지 않습니다">🔒 얼굴 영상 기기 안에서만 처리</span>
+  <span class="pill warn" title="정서 보조 도구이며 전문 상담을 대체하지 않습니다">⚠ 전문 상담 대체 불가</span>
+</header>
+
+<section class="bar" aria-label="설정">
+  <label for="apiKey">Gemini API 키</label>
+  <input id="apiKey" type="password" placeholder="AIza… (코드에 저장되지 않음)" autocomplete="off">
+  <label class="pill" style="cursor:pointer"><input id="remember" type="checkbox" style="margin:0"> 이 기기에 기억</label>
+  <select id="model" aria-label="모델">
+    <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+    <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (더 가벼움)</option>
+  </select>
+  <button id="saveKey" class="btn small">저장</button>
+  <span id="keyState" class="pill">키 없음 · 오프라인 응답</span>
+  <small>키가 없으면 미리 만든 규칙 기반 답변으로 동작합니다.</small>
+</section>
+
+<div class="grid">
+  <!-- 1. 표정 인식 -->
+  <section class="card" aria-label="실시간 표정 인식">
+    <h2><span class="no">1</span>내 얼굴 화면</h2>
+    <p class="sub">MediaPipe Face Landmarker · 478개 랜드마크 + 52종 Blendshape → 6가지 감정</p>
+    <div class="screen">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay" width="640" height="480"></canvas>
+      <span class="tag" id="srcTag">시뮬레이션</span>
+      <span class="tag r" id="fpsTag" hidden>0 FPS</span>
+      <div class="msg" id="camMsg" hidden></div>
+      <div class="hud">
+        <span class="emo" id="hudEmoji">😌</span>
+        <div><small style="color:var(--muted);font-size:11.5px">지금 표정</small><br><b id="hudName">평온</b></div>
+        <span class="pct" id="hudPct">0%</span>
+      </div>
+    </div>
+    <div class="ctrls">
+      <button id="camBtn" class="btn primary">📷 카메라 켜기</button>
+      <button id="calBtn" class="btn sun" disabled>🎯 무표정 기준 맞추기</button>
+      <button id="stopBtn" class="btn" hidden>카메라 끄기</button>
+    </div>
+    <p class="minihead">시뮬레이션 (카메라 없이 감정 바꿔 보기)</p>
+    <div class="presets" id="presets"></div>
+    <div class="probs" id="probs" aria-label="6가지 감정 확률"></div>
+    <p class="minihead">핵심 표정 근육 값 (무표정 기준 대비)</p>
+    <div class="aus" id="aus"></div>
+  </section>
+
+  <!-- 2. 채팅 -->
+  <section class="card chatcard" aria-label="공감 채팅">
+    <h2><span class="no">2</span>오락실 지기 '오리'와 대화</h2>
+    <p class="sub">표정 + 말을 함께 읽고, 상태에 따라 말투(위로·진정·활력·공감 심화)를 바꿉니다</p>
+    <div class="congru none" id="congru">
+      <span class="ic">💬</span>
+      <div><b id="congruTitle">아직 대화 전</b><small id="congruDesc">메시지를 보내면 표정과 말의 정서가 맞는지 확인합니다.</small></div>
+    </div>
+    <div class="chatlog" id="chatlog" aria-live="polite"></div>
+    <div class="quick" id="quick">
+      <button type="button">요즘 너무 지치고 우울해</button>
+      <button type="button">나 완전 괜찮아, 아무렇지 않아</button>
+      <button type="button">내일 발표라 너무 긴장돼</button>
+      <button type="button">랭겜 5연패해서 짜증나</button>
+    </div>
+    <form class="send" id="sendForm">
+      <input id="msgInput" placeholder="지금 기분이나 있었던 일을 적어 보세요" autocomplete="off">
+      <button class="btn primary" type="submit">보내기</button>
+    </form>
+    <details class="prompt" id="promptBox">
+      <summary>🧩 지금 AI에게 들어가는 System Prompt 보기 (실시간 감정 변수 주입)</summary>
+      <pre id="promptView"></pre>
+    </details>
+  </section>
+</div>
+
+<div class="grid">
+  <!-- 3. 러셀 -->
+  <section class="card" aria-label="러셀 2D 정서 모델">
+    <h2><span class="no">3</span>감정 좌표 (Russell 2D)</h2>
+    <p class="sub">가로 Valence(부정 ↔ 긍정) · 세로 Arousal(이완 ↔ 각성) · 꼬리는 최근 이동 경로</p>
+    <div class="russell">
+      <canvas id="russell" width="600" height="600" role="img" aria-label="Valence-Arousal 좌표 평면"></canvas>
+      <div class="vabox">
+        <div class="quad"><small style="color:var(--muted)">지금 있는 칸</small><b id="quadName">평온·이완</b><small id="quadDesc"></small></div>
+        <div class="va"><div class="row"><span>Valence <small>긍정·부정</small></span><b id="vVal">0.00</b></div><div class="tr"><i id="vBar"></i></div></div>
+        <div class="va"><div class="row"><span>Arousal <small>각성·이완</small></span><b id="aVal">0.00</b></div><div class="tr"><i id="aBar"></i></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 오락실 -->
+  <section class="card" aria-label="기분 전환 미니게임">
+    <h2><span class="no">4</span>기분 전환 오락실</h2>
+    <p class="sub">지금 감정에 맞는 게임에 <b>추천</b> 표시 · 게임 전후 감정 변화를 자동으로 잽니다</p>
+    <div class="games" id="games"></div>
+    <div class="stage" id="stage"><div class="idle">게임을 고르면 여기서 시작돼요.<br><small>게임 시작 직전과 끝난 직후의 감정 좌표를 비교해 드려요.</small></div></div>
+  </section>
+</div>
+
+<div class="grid">
+  <!-- 5. AI 도구 -->
+  <section class="card" aria-label="감정 맞춤 AI 도구">
+    <h2><span class="no">5</span>감정 맞춤 뽑기</h2>
+    <p class="sub">현재 감정을 넣어 AI가 추천·생성합니다 (키가 없으면 기본 카드)</p>
+    <div class="tools" id="tools"></div>
+    <div class="toolout" id="toolOut"><h3>무엇을 뽑아 볼까요?</h3>버튼을 누르면 지금 감정에 맞춰 만들어 드려요.</div>
+  </section>
+
+  <!-- 6. 타임라인 -->
+  <section class="card tl" aria-label="감정 타임라인">
+    <h2><span class="no">6</span>오늘의 감정 기록 (Affective Loop)</h2>
+    <p class="sub">들어온 순간부터 대화·게임 후까지 1초마다 기록 · 💬 대화 🎮 게임 표시</p>
+    <canvas id="timeline" role="img" aria-label="Valence와 Arousal의 시간에 따른 변화"></canvas>
+    <div class="legend"><span><i style="border-color:var(--tomato)"></i>Valence</span><span><i class="d" style="border-color:var(--lilac)"></i>Arousal</span><span>💬 메시지 · 🎮 게임</span></div>
+    <div class="stats" id="stats"></div>
+    <div class="ctrls"><button id="csvBtn" class="btn small">기록 CSV 저장</button><button id="resetBtn" class="btn small">기록 초기화</button></div>
+  </section>
+</div>
+
+<footer>
+  <p><b>🔒 생체 데이터 보호</b> — 카메라 영상과 얼굴 랜드마크는 이 브라우저 안(메모리)에서만 분석되며 서버로 전송하거나 저장하지 않습니다. AI에게는 얼굴 사진이 아니라 감정 수치(감정 이름·Valence·Arousal)와 내가 쓴 글만 전달됩니다.</p>
+  <p><b>⚠ 이용 안내</b> — 표정 오락실은 기분 전환을 돕는 보조 도구이며 의료 진단이나 전문 심리상담을 대신할 수 없습니다. 힘든 마음이 오래 계속되면 학교 학생상담센터나 전문가와 이야기해 보세요. 위기 상황에서는 자살예방상담전화 <b>109</b>(24시간)로 연락할 수 있습니다.</p>
+  <p><b>🔑 API 키</b> — 키는 코드에 들어 있지 않으며, 입력한 키는 이 탭(sessionStorage) 또는 선택 시 이 기기(localStorage)에만 보관됩니다.</p>
+</footer>
+</div>
+
+<script>
+/* =========================================================
+   0. 감정 정의 (6감정 → Russell 좌표)
+   ========================================================= */
+const EMO = [
+  { k: 'joy',      name: '기쁨', emoji: '😄', v:  .80, a:  .45, color: '#ffb020' },
+  { k: 'sad',      name: '슬픔', emoji: '😢', v: -.70, a: -.45, color: '#5b8def' },
+  { k: 'surprise', name: '놀람', emoji: '😮', v:  .15, a:  .85, color: '#9b8cff' },
+  { k: 'angry',    name: '분노', emoji: '😠', v: -.75, a:  .70, color: '#ff5a4a' },
+  { k: 'anxious',  name: '불안', emoji: '😰', v: -.50, a:  .55, color: '#ff8fb1' },
+  { k: 'calm',     name: '평온', emoji: '😌', v:  .15, a: -.40, color: '#2fbf8f' },
+];
+const N = EMO.length;
+const SIM = { // 시뮬레이션 목표 확률
+  joy:      [.82, .02, .06, .02, .02, .06],
+  sad:      [.02, .80, .02, .04, .07, .05],
+  surprise: [.10, .02, .78, .02, .05, .03],
+  angry:    [.02, .05, .03, .80, .07, .03],
+  anxious:  [.02, .10, .08, .05, .70, .05],
+  calm:     [.05, .04, .02, .02, .03, .84],
+};
+
+/* =========================================================
+   1. Blendshape → 감정 점수
+   ========================================================= */
+const AU_SHOW = [['mouthSmile', '입꼬리↑'], ['mouthFrown', '입꼬리↓'], ['jawOpen', '입 벌림'], ['eyeWide', '눈 크게'], ['browDown', '미간 찌푸림'], ['browInnerUp', '눈썹 안쪽↑']];
+function bsMap(cats) { const m = {}; for (const c of cats) m[c.categoryName] = c.score; return m; }
+function rawScores(b) {
+  const g = k => b[k] || 0, avg = (a, c) => (g(a) + g(c)) / 2;
+  const smile = avg('mouthSmileLeft', 'mouthSmileRight'), frown = avg('mouthFrownLeft', 'mouthFrownRight');
+  const eyeWide = avg('eyeWideLeft', 'eyeWideRight'), browDown = avg('browDownLeft', 'browDownRight');
+  const browOut = avg('browOuterUpLeft', 'browOuterUpRight'), sneer = avg('noseSneerLeft', 'noseSneerRight');
+  const stretch = avg('mouthStretchLeft', 'mouthStretchRight'), press = avg('mouthPressLeft', 'mouthPressRight');
+  const cheek = avg('cheekSquintLeft', 'cheekSquintRight');
+  return {
+    au: { mouthSmile: smile, mouthFrown: frown, jawOpen: g('jawOpen'), eyeWide, browDown, browInnerUp: g('browInnerUp') },
+    s: [
+      smile * 1.2 + cheek * .3,                                        // 기쁨
+      frown * 1.5 + g('browInnerUp') * .5 * (1 - smile),               // 슬픔
+      g('jawOpen') * .6 + eyeWide * .8 + browOut * .4,                 // 놀람
+      browDown * 1.2 + sneer * .6 + press * .3,                        // 분노
+      g('browInnerUp') * .6 + eyeWide * .3 + stretch * .8,             // 불안
+      0,                                                               // 평온(기준 상수로 처리)
+    ],
+  };
+}
+function softmaxScores(s) {
+  const k = 18, z = s.map((x, i) => i === 5 ? .15 * k : Math.max(0, x) * k);
+  const m = Math.max(...z), e = z.map(x => Math.exp(x - m)), t = e.reduce((a, b) => a + b, 0);
+  return e.map(x => x / t);
+}
+
+/* =========================================================
+   2. 상태
+   ========================================================= */
+const S = {
+  camOn: false, landmarker: null, vision: null, video: null, lastVT: -1,
+  sim: 'calm', probs: SIM.calm.slice(), v: 0, a: 0, au: null,
+  base: null, calib: null, trail: [], fps: 0, frames: 0, fpsT: 0,
+  timeline: [], events: [], t0: performance.now(), lastSample: 0, lastUI: 0,
+  chat: [], incongruent: null, lastTextV: null,
+  game: null, lastGame: null, gamesPlayed: 0, busy: false,
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = x => (x >= 0 ? '+' : '') + x.toFixed(2);
+const domIdx = () => S.probs.indexOf(Math.max(...S.probs));
+const nowSec = () => (performance.now() - S.t0) / 1000;
+
+function quadrant(v = S.v, a = S.a) {
+  if (Math.abs(v) < .12 && Math.abs(a) < .12) return { k: 'mid', name: '가운데 (중립)', desc: '뚜렷하게 기울지 않은 상태' };
+  if (v >= 0 && a >= 0) return { k: 'hiPos', name: '활기·즐거움', desc: '긍정적이고 에너지가 있는 상태' };
+  if (v < 0 && a >= 0) return { k: 'hiNeg', name: '긴장·짜증', desc: '부정적이고 각성된 상태 (스트레스·불안·분노)' };
+  if (v < 0) return { k: 'loNeg', name: '우울·지침', desc: '부정적이고 처진 상태 (슬픔·피로)' };
+  return { k: 'loPos', name: '평온·이완', desc: '편안하고 차분한 상태' };
+}
+function recentAvg(sec = 3) {
+  const t = nowSec(), xs = S.timeline.filter(p => p.t >= t - sec);
+  if (!xs.length) return { v: S.v, a: S.a };
+  return { v: xs.reduce((s, p) => s + p.v, 0) / xs.length, a: xs.reduce((s, p) => s + p.a, 0) / xs.length };
+}
+
+/* =========================================================
+   3. 카메라 + MediaPipe
+   ========================================================= */
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+async function startCamera() {
+  const msg = $('#camMsg');
+  msg.hidden = false; msg.textContent = '표정 인식 모델을 불러오는 중… (처음 한 번만 몇 초 걸려요)';
+  try {
+    if (!S.landmarker) {
+      S.vision = await import(MP + '/vision_bundle.mjs');
+      const fileset = await S.vision.FilesetResolver.forVisionTasks(MP + '/wasm');
+      S.landmarker = await S.vision.FaceLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'GPU' },
+        outputFaceBlendshapes: true, runningMode: 'VIDEO', numFaces: 1,
+      });
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+    const v = $('#video'); v.srcObject = stream; await v.play();
+    S.video = v; S.camOn = true; S.sim = null; S.base = null;
+    msg.hidden = true;
+    $('#srcTag').textContent = '실시간 웹캠'; $('#fpsTag').hidden = false;
+    $('#camBtn').hidden = true; $('#stopBtn').hidden = false; $('#calBtn').disabled = false;
+    renderPresets();
+    startCalibration();
+  } catch (e) {
+    msg.hidden = false;
+    msg.innerHTML = `카메라 또는 모델을 열 수 없어요.<br><small>${esc(e.message || e)}</small><br><small>브라우저 카메라 권한을 허용했는지, 다른 프로그램이 카메라를 쓰고 있지 않은지 확인하세요. 아래 시뮬레이션은 계속 쓸 수 있어요.</small>`;
+    setTimeout(() => { if (!S.camOn) msg.hidden = true; }, 7000);
+  }
+}
+function stopCamera() {
+  if (S.video && S.video.srcObject) S.video.srcObject.getTracks().forEach(t => t.stop());
+  S.camOn = false; S.sim = 'calm'; S.au = null;
+  $('#srcTag').textContent = '시뮬레이션'; $('#fpsTag').hidden = true;
+  $('#camBtn').hidden = false; $('#stopBtn').hidden = true; $('#calBtn').disabled = true;
+  renderPresets();
+}
+function startCalibration() { S.calib = { n: 0, sum: [0, 0, 0, 0, 0, 0] }; $('#calBtn').textContent = '🎯 기준 맞추는 중… 무표정 유지'; }
+
+const ov = document.getElementById('overlay'), octx = ov.getContext('2d');
+function drawLandmarks(lm) {
+  octx.clearRect(0, 0, ov.width, ov.height);
+  const du = new S.vision.DrawingUtils(octx), F = S.vision.FaceLandmarker;
+  du.drawConnectors(lm, F.FACE_LANDMARKS_TESSELATION, { color: 'rgba(255,255,255,.28)', lineWidth: .6 });
+  du.drawConnectors(lm, F.FACE_LANDMARKS_LEFT_EYE, { color: '#ffc23c', lineWidth: 1.6 });
+  du.drawConnectors(lm, F.FACE_LANDMARKS_RIGHT_EYE, { color: '#ffc23c', lineWidth: 1.6 });
+  du.drawConnectors(lm, F.FACE_LANDMARKS_LEFT_EYEBROW, { color: '#ff8fb1', lineWidth: 1.6 });
+  du.drawConnectors(lm, F.FACE_LANDMARKS_RIGHT_EYEBROW, { color: '#ff8fb1', lineWidth: 1.6 });
+  du.drawConnectors(lm, F.FACE_LANDMARKS_LIPS, { color: '#ff6b4a', lineWidth: 1.8 });
+  du.drawConnectors(lm, F.FACE_LANDMARKS_FACE_OVAL, { color: '#2fbf8f', lineWidth: 1.6 });
+}
+// 시뮬레이션 얼굴
+function drawSimFace() {
+  const W = ov.width, H = ov.height, c = octx, p = S.probs;
+  c.clearRect(0, 0, W, H);
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4a3f6b'); g.addColorStop(1, '#2b2340');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2 - 10, r = 140;
+  c.fillStyle = '#ffd9a8'; c.strokeStyle = '#2b2340'; c.lineWidth = 5;
+  c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.stroke();
+  const smile = p[0] - p[1] * .9 - p[3] * .5 - p[4] * .3, wide = p[2] + p[4] * .5, brow = p[3] - p[1] * .6 - p[4] * .8;
+  const eyeR = 14 + wide * 10;
+  c.fillStyle = '#2b2340';
+  for (const s of [-1, 1]) {
+    c.beginPath(); c.ellipse(cx + s * 50, cy - 25, eyeR * .8, eyeR * (p[5] > .5 ? .45 : 1), 0, 0, 7); c.fill();
+    c.lineWidth = 6; c.beginPath(); c.moveTo(cx + s * 25, cy - 62 + brow * s * 0 - brow * 14 * 1); c.lineTo(cx + s * 75, cy - 62 + brow * 12 * -1 + (p[1] + p[4]) * 14); c.stroke();
+  }
+  c.lineWidth = 6; c.beginPath();
+  if (p[2] > .5) { c.ellipse(cx, cy + 60, 22, 30, 0, 0, 7); c.stroke(); }
+  else { c.moveTo(cx - 55, cy + 55); c.quadraticCurveTo(cx, cy + 55 + smile * 60, cx + 55, cy + 55); c.stroke(); }
+  if (p[0] > .4) { c.fillStyle = 'rgba(255,120,120,.35)'; for (const s of [-1, 1]) { c.beginPath(); c.arc(cx + s * 85, cy + 25, 20, 0, 7); c.fill(); } }
+}
+
+/* =========================================================
+   4. 메인 루프
+   ========================================================= */
+function tick(now) {
+  let target = null;
+  if (S.camOn && S.landmarker && S.video && S.video.readyState >= 2) {
+    if (S.video.currentTime !== S.lastVT) {
+      S.lastVT = S.video.currentTime;
+      const res = S.landmarker.detectForVideo(S.video, now);
+      S.frames++;
+      if (res.faceLandmarks && res.faceLandmarks.length) {
+        drawLandmarks(res.faceLandmarks[0]);
+        const { s, au } = rawScores(bsMap(res.faceBlendshapes[0].categories));
+        if (S.calib) {
+          S.calib.n++; s.forEach((x, i) => S.calib.sum[i] += x);
+          if (S.calib.n >= 30) { S.base = S.calib.sum.map(x => x / S.calib.n); S.baseAU = au; S.calib = null; $('#calBtn').textContent = '🎯 무표정 기준 다시 맞추기'; }
+        }
+        const adj = S.base ? s.map((x, i) => x - S.base[i]) : s;
+        S.au = S.baseAU ? Object.fromEntries(Object.entries(au).map(([k, x]) => [k, x - (S.baseAU[k] || 0)])) : au;
+        target = softmaxScores(adj);
+        $('#camMsg').hidden = true;
+      } else {
+        octx.clearRect(0, 0, ov.width, ov.height);
+        const m = $('#camMsg'); m.hidden = false; m.textContent = '얼굴을 찾고 있어요. 화면 가운데로 와 주세요.';
+      }
+    }
+  } else if (S.sim) {
+    const base = SIM[S.sim];
+    target = base.map(x => Math.max(0, x + (Math.random() - .5) * .06));
+    const t = target.reduce((a, b) => a + b, 0); target = target.map(x => x / t);
+    drawSimFace();
+  }
+  if (target) {
+    const al = S.camOn ? .25 : .08;
+    S.probs = S.probs.map((p, i) => p + (target[i] - p) * al);
+    S.v = Math.max(-1, Math.min(1, S.probs.reduce((s, p, i) => s + p * EMO[i].v, 0)));
+    S.a = Math.max(-1, Math.min(1, S.probs.reduce((s, p, i) => s + p * EMO[i].a, 0)));
+  }
+  if (now - S.fpsT > 1000) { S.fps = S.frames; S.frames = 0; S.fpsT = now; $('#fpsTag').textContent = S.fps + ' FPS'; }
+  if (now - S.lastSample > 1000) { S.lastSample = now; S.timeline.push({ t: nowSec(), v: S.v, a: S.a, emo: EMO[domIdx()].k }); if (S.timeline.length > 1800) S.timeline.shift(); drawTimeline(); }
+  if (now - S.lastUI > 100) { S.lastUI = now; updateUI(); }
+  if (S.game && S.game.onFrame) S.game.onFrame();
+  requestAnimationFrame(tick);
+}
+
+/* =========================================================
+   5. 화면 갱신
+   ========================================================= */
+function renderPresets() {
+  $('#presets').innerHTML = EMO.map(e => `<button type="button" data-k="${e.k}" class="${S.sim === e.k ? 'on' : ''}" ${S.camOn ? 'disabled title="카메라를 끄면 쓸 수 있어요"' : ''}><span>${e.emoji}</span>${e.name}</button>`).join('');
+}
+function updateUI() {
+  const d = domIdx(), e = EMO[d];
+  $('#hudEmoji').textContent = e.emoji; $('#hudName').textContent = e.name; $('#hudPct').textContent = Math.round(S.probs[d] * 100) + '%';
+  $('#probs').innerHTML = EMO.map((x, i) => `<div class="prob"><span>${x.emoji} ${x.name}</span><div class="tr"><div class="fl" style="width:${(S.probs[i] * 100).toFixed(1)}%;background:${x.color}"></div></div><span class="v">${Math.round(S.probs[i] * 100)}%</span></div>`).join('');
+  $('#aus').innerHTML = AU_SHOW.map(([k, n]) => `<div>${n}<b>${S.au ? S.au[k].toFixed(2) : '—'}</b></div>`).join('');
+  const q = quadrant();
+  $('#quadName').textContent = q.name; $('#quadDesc').textContent = q.desc;
+  $('#vVal').textContent = fmt(S.v); $('#aVal').textContent = fmt(S.a);
+  const bar = (el, x) => { el.style.left = (x >= 0 ? 50 : 50 + x * 50) + '%'; el.style.width = Math.abs(x) * 50 + '%'; };
+  bar($('#vBar'), S.v); bar($('#aBar'), S.a);
+  S.trail.push([S.v, S.a]); if (S.trail.length > 50) S.trail.shift();
+  drawRussell();
+  markRecommended();
+  if ($('#promptBox').open) $('#promptView').textContent = buildSystemPrompt(S.lastSnapshot || snapshot(''));
+  if (S.game && S.game.onUI) S.game.onUI();
+}
+
+const rc = document.getElementById('russell'), rctx = rc.getContext('2d');
+function drawRussell() {
+  const W = rc.width, H = rc.height, c = rctx, m = 40, X = v => W / 2 + v * (W / 2 - m), Y = a => H / 2 - a * (H / 2 - m);
+  c.clearRect(0, 0, W, H);
+  const quads = [[1, 1, '#fff3c4'], [-1, 1, '#ffe0d6'], [-1, -1, '#dfe8fb'], [1, -1, '#d9f5ea']];
+  for (const [sx, sy, col] of quads) { c.fillStyle = col; c.fillRect(sx > 0 ? W / 2 : 0, sy > 0 ? 0 : H / 2, W / 2, H / 2); }
+  c.strokeStyle = '#2b2340'; c.lineWidth = 3; c.beginPath(); c.moveTo(m - 20, H / 2); c.lineTo(W - m + 20, H / 2); c.moveTo(W / 2, m - 20); c.lineTo(W / 2, H - m + 20); c.stroke();
+  c.setLineDash([6, 8]); c.lineWidth = 1.5; c.strokeStyle = 'rgba(43,35,64,.35)';
+  for (const r of [.5, 1]) { c.beginPath(); c.arc(W / 2, H / 2, r * (W / 2 - m), 0, 7); c.stroke(); }
+  c.setLineDash([]);
+  c.fillStyle = '#2b2340'; c.font = '24px Jua, sans-serif'; c.textAlign = 'center';
+  c.fillText('각성 ↑', W / 2 + 46, 30); c.fillText('이완 ↓', W / 2 + 46, H - 14);
+  c.textAlign = 'left'; c.fillText('부정', 10, H / 2 - 12); c.textAlign = 'right'; c.fillText('긍정', W - 10, H / 2 - 12);
+  c.font = '21px Jua, sans-serif'; c.fillStyle = 'rgba(43,35,64,.6)';
+  c.textAlign = 'right'; c.fillText('활기·즐거움', W - 16, 70); c.fillText('평온·이완', W - 16, H - 50);
+  c.textAlign = 'left'; c.fillText('긴장·짜증', 16, 70); c.fillText('우울·지침', 16, H - 50);
+  EMO.forEach(e => { c.font = '22px sans-serif'; c.textAlign = 'center'; c.globalAlpha = .45; c.fillText(e.emoji, X(e.v), Y(e.a) + 8); c.globalAlpha = 1; });
+  S.trail.forEach(([v, a], i) => { c.fillStyle = `rgba(255,107,74,${(i + 1) / S.trail.length * .5})`; c.beginPath(); c.arc(X(v), Y(a), 3 + i / S.trail.length * 5, 0, 7); c.fill(); });
+  c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff6b4a';
+  c.strokeStyle = '#2b2340'; c.lineWidth = 4; c.beginPath(); c.arc(X(S.v), Y(S.a), 14, 0, 7); c.fill(); c.stroke();
+}
+
+/* =========================================================
+   6. 말(텍스트) 정서 + 불일치 감지
+   ========================================================= */
+const POS = ['괜찮', '좋아', '좋은', '좋다', '행복', '신나', '신난', '최고', '재밌', '재미있', '기뻐', '기쁘', '설레', '고마', '감사', '편안', '상쾌', '웃겨', '아무렇지 않', '멀쩡', 'ㅋㅋ', 'ㅎㅎ'];
+const NEG = ['힘들', '힘드', '우울', '짜증', '화나', '화가', '빡치', '슬퍼', '슬프', '피곤', '지쳐', '지친', '싫', '불안', '걱정', '망했', '망함', '무서', '외로', '눈물', 'ㅠ', 'ㅜ', '스트레스', '긴장', '귀찮', '죽겠', '연패', '답답', '떨려'];
+const NEGATION = /(안\s?(좋|괜찮|행복)|(좋|괜찮|행복)지\s?않|(좋|괜찮)지\s?(못|않))/;
+function textValence(t) {
+  let p = 0, n = 0;
+  if (NEGATION.test(t)) n += 2;
+  for (const w of POS) if (t.includes(w)) p++;
+  for (const w of NEG) { const c = t.split(w).length - 1; if (w.length === 1) n += Math.min(c, 1); else n += c; }
+  if (NEGATION.test(t)) p = Math.max(0, p - 1);
+  return Math.tanh((p - n) / 1.5);
+}
+function snapshot(text) {
+  const tv = text ? textValence(text) : null, r = recentAvg(3), d = domIdx();
+  let inc = null;
+  if (tv !== null) {
+    if (tv >= .3 && r.v <= -.2) inc = { type: 'maskPos', desc: `말은 긍정(${fmt(tv)})인데 표정은 부정(${fmt(r.v)})` };
+    else if (tv <= -.3 && r.v >= .35) inc = { type: 'maskNeg', desc: `말은 부정(${fmt(tv)})인데 표정은 밝음(${fmt(r.v)})` };
+  }
+  const q = quadrant(r.v, r.a);
+  let mode;
+  if (inc) mode = '심층 공감형';
+  else if (r.v < -.2 && r.a >= .1) mode = '진정 코칭형';
+  else if (r.v < -.2) mode = '따뜻한 위로형';
+  else if (r.v >= .3) mode = '같이 신나는 친구형';
+  else if (r.a < -.15) mode = '가벼운 활력형';
+  else mode = '차분한 대화형';
+  return { text, tv, v: r.v, a: r.a, emo: EMO[d], prob: S.probs[d], probs: S.probs.slice(), q, inc, mode };
+}
+function trendText() {
+  const t = nowSec(), a = S.timeline.filter(p => p.t >= t - 30), b = S.timeline.filter(p => p.t >= t - 60 && p.t < t - 30);
+  if (a.length < 3 || b.length < 3) return '기록이 아직 짧음';
+  const av = x => x.reduce((s, p) => s + p.v, 0) / x.length, dv = av(a) - av(b);
+  return Math.abs(dv) < .08 ? `큰 변화 없음 (Valence ${fmt(av(a))})` : dv > 0 ? `좋아지는 중 (Valence ${fmt(dv)})` : `가라앉는 중 (Valence ${fmt(dv)})`;
+}
+const MODE_GUIDE = {
+  '심층 공감형': '표정과 말이 어긋나 있다. 사용자가 감정을 숨기고 있을 수 있으니, 표정에서 느껴지는 것을 조심스럽게 짚고("말은 괜찮다고 하셨는데 얼굴은 조금 지쳐 보여요") 정말 괜찮은지 부드럽게 되물어라. 단정하거나 추궁하지 마라.',
+  '진정 코칭형': '긴장·분노·불안처럼 각성된 부정 상태다. 차분하고 짧은 문장으로 숨을 고르게 돕고, 지금 당장 할 수 있는 작은 행동 하나를 제안하라.',
+  '따뜻한 위로형': '처지고 지친 부정 상태다. 해결책을 서두르지 말고 먼저 감정을 인정해 주며 따뜻하게 위로하라.',
+  '같이 신나는 친구형': '긍정적인 상태다. 좋은 기분을 함께 기뻐하고 그 이유를 궁금해하며 기분이 오래 가도록 북돋워라.',
+  '가벼운 활력형': '에너지가 낮고 무덤덤한 상태다. 가볍고 유쾌한 말투로 작은 활력을 줄 거리를 제안하라.',
+  '차분한 대화형': '뚜렷한 감정이 없는 중립 상태다. 편안하게 이야기를 이어 가며 요즘 어떤지 궁금해하라.',
+};
+function buildSystemPrompt(s) {
+  return `너는 웹앱 '표정 오락실'의 오락실 지기 '오리'다. 시험과 과제에 지친 대학생이 잠깐 들러 기분을 풀고 가는 곳이다.
+
+[실시간 정서 상태 — 메시지마다 다시 계산되어 주입됨]
+- 표정 우세 감정: ${s.emo.name} (${Math.round(s.prob * 100)}%)
+- 6감정 확률: ${EMO.map((e, i) => `${e.name} ${Math.round(s.probs[i] * 100)}%`).join(', ')}
+- Valence(긍정↔부정): ${fmt(s.v)} / Arousal(각성↔이완): ${fmt(s.a)} → ${s.q.name}
+- 사용자 문장의 정서(사전 기반): ${s.tv === null ? '없음' : fmt(s.tv)}
+- 표정-말 불일치(isIncongruent): ${s.inc ? 'true — ' + s.inc.desc : 'false'}
+- 최근 30초 정서 추세: ${trendText()}
+- 최근에 한 미니게임: ${S.lastGame ? `${S.lastGame.name} (Valence ${fmt(S.lastGame.before.v)} → ${fmt(S.lastGame.after.v)})` : '없음'}
+
+[응답 모드: ${s.mode}]
+${MODE_GUIDE[s.mode]}
+
+[규칙]
+- 2~4문장, 부드러운 존댓말, 이모지는 많아야 1개.
+- 감정 수치를 그대로 읽어 주지 말고 자연스러운 말로 녹여라.
+- 어울릴 때만 미니게임을 한 번 권하라: 뽁뽁이(분노·스트레스), 숨 풍선(불안·긴장), 웃음 정원(슬픔·우울), 별똥별 잡기(무기력·피곤).
+- 의학적 진단을 하지 말고 전문 상담을 대신한다고 말하지 마라. 자해·극단적 선택 같은 위기 신호가 보이면 자살예방상담전화 109와 주변의 도움을 안내하라.`;
+}
+
+/* =========================================================
+   7. Gemini 호출
+   ========================================================= */
+function getKey() { try { return sessionStorage.getItem('ma_key') || localStorage.getItem('ma_key') || ''; } catch (e) { return ''; } }
+function setKeyState() {
+  const k = getKey();
+  $('#keyState').textContent = k ? `키 저장됨 · ${$('#model').value}` : '키 없음 · 오프라인 응답';
+  $('#keyState').className = 'pill ' + (k ? 'ok' : '');
+}
+async function gemini(system, contents, maxTokens = 400) {
+  const key = getKey();
+  if (!key) throw new Error('NO_KEY');
+  const model = $('#model').value;
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({ system_instruction: { parts: [{ text: system }] }, contents,
+      generationConfig: { temperature: .85, maxOutputTokens: maxTokens, thinkingConfig: { thinkingBudget: 0 } } }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+  const txt = j.candidates && j.candidates[0] && j.candidates[0].content && (j.candidates[0].content.parts || []).map(p => p.text || '').join('').trim();
+  if (!txt) throw new Error('빈 응답 (안전 필터 또는 토큰 부족)');
+  return txt;
+}
+
+/* 키가 없을 때의 규칙 기반 응답 */
+const OFFLINE = {
+  '심층 공감형': s => s.inc.type === 'maskPos'
+    ? '괜찮다고 해 주셨는데, 얼굴은 조금 지쳐 보여서 마음이 쓰여요. 혹시 괜찮은 척하느라 더 힘든 건 아닐까요? 여기서는 안 괜찮아도 괜찮아요.'
+    : '말은 힘들다고 하시는데 표정은 꽤 밝아 보여요 😊 웃으면서 버티는 중이신 걸까요? 무엇이 제일 신경 쓰이는지 들려주세요.',
+  '진정 코칭형': () => '지금 몸과 마음이 꽤 긴장해 있는 것 같아요. 어깨에 힘을 한번 빼고, 4초 들이쉬고 7초 멈추고 8초 내쉬어 볼까요? 오락실의 숨 풍선이 박자를 맞춰 드릴게요.',
+  '따뜻한 위로형': () => '많이 지치셨군요. 그렇게 느끼는 건 당연한 일이에요. 오늘은 잘하려고 애쓰지 않아도 돼요. 웃음 정원에서 꽃 몇 송이만 피우고 가실래요?',
+  '같이 신나는 친구형': () => '표정에서 좋은 기운이 그대로 느껴져요! 무슨 좋은 일이 있었는지 궁금한데요? 이 기분 오래 가게 별똥별 한 판 어때요?',
+  '가벼운 활력형': () => '조금 무덤덤하고 기운이 없어 보여요. 30초짜리 별똥별 잡기로 살짝 깨워 볼까요? 손가락만 움직이면 돼요.',
+  '차분한 대화형': () => '편안해 보여서 다행이에요. 오늘 하루는 어땠어요? 생각나는 것 아무거나 편하게 말해 주세요.',
+};
+
+/* =========================================================
+   8. 채팅
+   ========================================================= */
+function addMsg(role, text, extra = '') {
+  const log = $('#chatlog'), row = document.createElement('div');
+  row.className = 'msgrow ' + (role === 'me' ? 'me' : 'ai');
+  row.innerHTML = role === 'me' ? `<div class="bub">${extra}${esc(text)}</div>` : `<div class="ava">🦆</div><div class="bub ${role === 'err' ? 'err' : ''}">${extra}${esc(text)}</div>`;
+  log.appendChild(row); log.scrollTop = log.scrollHeight; return row;
+}
+function setCongru(s) {
+  const box = $('#congru');
+  if (s.inc) { box.className = 'congru bad'; $('#congru .ic').textContent = '⚠️'; $('#congruTitle').textContent = '표정과 말이 달라요 (불일치 감지)'; $('#congruDesc').textContent = s.inc.desc + ' → 심층 공감형으로 답합니다.'; }
+  else { box.className = 'congru'; $('#congru .ic').textContent = '✅'; $('#congruTitle').textContent = '표정과 말이 잘 맞아요'; $('#congruDesc').textContent = `말 ${s.tv === null ? '—' : fmt(s.tv)} · 표정 ${fmt(s.v)} → ${s.mode}으로 답합니다.`; }
+}
+async function sendChat(text) {
+  text = text.trim(); if (!text || S.busy) return;
+  const s = snapshot(text); S.lastSnapshot = s;
+  setCongru(s);
+  addMsg('me', text, `<span class="meta">표정 ${s.emo.emoji} ${s.emo.name} · V ${fmt(s.v)} · A ${fmt(s.a)}${s.inc ? ' · ⚠ 불일치' : ''}</span>`);
+  S.events.push({ t: nowSec(), kind: 'chat' });
+  S.chat.push({ role: 'user', parts: [{ text }] });
+  const sys = buildSystemPrompt(s);
+  if ($('#promptBox').open) $('#promptView').textContent = sys;
+  S.busy = true;
+  const wait = addMsg('ai', '생각하는 중…'); wait.querySelector('.bub').classList.add('typing');
+  let reply, offline = false;
+  try { reply = await gemini(sys, S.chat.slice(-10)); }
+  catch (e) {
+    offline = true; reply = OFFLINE[s.mode](s);
+    if (e.message !== 'NO_KEY') addMsg('err', 'Gemini 연결 오류: ' + e.message + '\n(규칙 기반 답변으로 대신합니다)');
+  }
+  wait.remove();
+  S.chat.push({ role: 'model', parts: [{ text: reply }] });
+  addMsg('ai', reply, `<span class="mode">${s.mode}${offline ? ' · 오프라인' : ''}</span><br>`);
+  S.busy = false;
+}
+
+/* =========================================================
+   9. 미니게임 (게임 전후 감정 측정 = Affective Loop)
+   ========================================================= */
+const GAMES = [
+  { k: 'wrap',   icon: '🫧', name: '뽁뽁이',     for: '분노·스트레스', fit: ['angry'] },
+  { k: 'breath', icon: '🎈', name: '숨 풍선',    for: '불안·긴장 (4-7-8 호흡)', fit: ['anxious', 'surprise'] },
+  { k: 'smile',  icon: '🌷', name: '웃음 정원',  for: '슬픔·우울 (웃으면 꽃이 펴요)', fit: ['sad'] },
+  { k: 'star',   icon: '🌠', name: '별똥별 잡기', for: '무기력·피곤', fit: ['calm', 'joy'] },
+];
+function recommendedGame() {
+  const q = quadrant(), d = EMO[domIdx()].k;
+  if (q.k === 'loNeg') return 'smile';
+  if (d === 'angry') return 'wrap';
+  if (q.k === 'hiNeg') return 'breath';
+  return (GAMES.find(g => g.fit.includes(d)) || GAMES[3]).k;
+}
+function renderGames() {
+  $('#games').innerHTML = GAMES.map(g => `<button type="button" class="gbtn" data-g="${g.k}"><span class="gi">${g.icon}</span><b>${g.name}</b><small>${g.for}</small></button>`).join('');
+}
+function markRecommended() {
+  const r = recommendedGame();
+  document.querySelectorAll('.gbtn').forEach(b => b.classList.toggle('rec', b.dataset.g === r));
+}
+let audio;
+function pop(freq = 520) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain(); o.type = 'triangle';
+    o.frequency.setValueAtTime(freq, audio.currentTime); o.frequency.exponentialRampToValueAtTime(freq / 3, audio.currentTime + .08);
+    g.gain.setValueAtTime(.25, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .1);
+    o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + .11);
+  } catch (e) { /* 소리 없이 진행 */ }
+}
+function startGame(k) {
+  if (S.game) endGame(true);
+  const g = GAMES.find(x => x.k === k), stage = $('#stage');
+  const before = recentAvg(3);
+  S.events.push({ t: nowSec(), kind: 'game', label: g.icon });
+  S.game = { k, g, before, t0: performance.now(), cleanup: [] };
+  stage.innerHTML = `<div class="hudline"><span>${g.icon} ${g.name}</span><span id="gInfo"></span><button class="btn small" id="gQuit">그만하기</button></div><div id="gArea"></div>`;
+  $('#gQuit').onclick = () => endGame(false);
+  ({ wrap: gameWrap, breath: gameBreath, smile: gameSmile, star: gameStar })[k]($('#gArea'));
+}
+function endGame(silent, scoreText = '') {
+  const G = S.game; if (!G) return;
+  G.cleanup.forEach(f => f()); S.game = null;
+  if (silent) return;
+  const after = recentAvg(2), dv = after.v - G.before.v;
+  S.lastGame = { name: G.g.name, before: G.before, after };
+  S.gamesPlayed++;
+  S.events.push({ t: nowSec(), kind: 'game', label: '🏁' });
+  const qb = quadrant(G.before.v, G.before.a), qa = quadrant(after.v, after.a);
+  $('#stage').innerHTML = `<div class="hudline"><span>${G.g.icon} ${G.g.name} 끝!</span><span>${esc(scoreText)}</span><span></span></div>
+    <div class="result"><div class="side"><small>게임 전</small><b>${qb.name}</b><small>V ${fmt(G.before.v)} · A ${fmt(G.before.a)}</small></div>
+    <div class="arrow">→</div>
+    <div class="side"><small>게임 후</small><b>${qa.name}</b><small>V ${fmt(after.v)} · A ${fmt(after.a)}</small></div>
+    <div class="gain">${dv > .05 ? `기분이 ${fmt(dv)} 만큼 밝아졌어요 🎉` : dv < -.05 ? `오히려 ${fmt(dv)} 가라앉았네요. 다른 게임이나 대화를 해 볼까요?` : '큰 변화는 없었어요. 그래도 잠깐 쉬어 간 걸로 충분해요.'}</div></div>`;
+  drawTimeline(); updateStats();
+}
+// 🫧 뽁뽁이
+function gameWrap(area) {
+  const n = window.innerWidth < 640 ? 36 : 40;
+  area.innerHTML = `<div class="wrapgrid">${'<button type="button" aria-label="뽁"></button>'.repeat(n)}</div>`;
+  let left = n; const info = () => $('#gInfo').textContent = `남은 뽁뽁이 ${left}`;
+  info();
+  area.querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (b.classList.contains('pop')) return;
+    b.classList.add('pop'); pop(400 + Math.random() * 300); left--; info();
+    if (!left) setTimeout(() => endGame(false, `${n}개 모두 터뜨림`), 400);
+  });
+}
+// 🎈 숨 풍선 (4-7-8)
+function gameBreath(area) {
+  area.innerHTML = `<div class="breath"><div class="balloon" id="bal"></div><div class="phase" id="phase">준비</div><div class="cnt" id="bcnt">코로 들이쉬고, 입으로 길게 내쉬어요 · 3회</div></div>`;
+  const steps = [['들이쉬기', 4, 1.15], ['멈추기', 7, 1.15], ['내쉬기', 8, .6]];
+  let cycle = 0, si = 0, timer;
+  const run = () => {
+    if (!S.game) return;
+    if (si >= steps.length) { si = 0; cycle++; }
+    if (cycle >= 3) { endGame(false, '4-7-8 호흡 3회 완료'); return; }
+    const [name, sec, scale] = steps[si];
+    const bal = $('#bal'); bal.style.transitionDuration = sec + 's'; bal.style.transform = `scale(${scale})`;
+    let left = sec; $('#phase').textContent = `${name} ${left}`; $('#gInfo').textContent = `${cycle + 1} / 3회`;
+    $('#bcnt').textContent = name === '들이쉬기' ? '코로 천천히' : name === '멈추기' ? '숨을 잠깐 머금고' : '입으로 후— 길게';
+    const iv = setInterval(() => { left--; if (left > 0 && $('#phase')) $('#phase').textContent = `${name} ${left}`; }, 1000);
+    timer = setTimeout(() => { clearInterval(iv); si++; run(); }, sec * 1000);
+    S.game.cleanup.push(() => { clearInterval(iv); clearTimeout(timer); });
+  };
+  const t0 = setTimeout(run, 600); S.game.cleanup.push(() => clearTimeout(t0));
+}
+// 🌷 웃음 정원 — 웃는 표정으로 꽃을 피움
+function gameSmile(area) {
+  const F = 5;
+  area.innerHTML = `<div class="garden">${Array.from({ length: F }, () => '<div class="flower"><span class="head">🌱</span><span class="stem" style="height:6px"></span></div>').join('')}</div>
+    <div class="smilemeter"><i id="sm"></i></div>
+    <p style="text-align:center;margin:0 0 12px;font-size:14px">${S.camOn ? '카메라를 보고 활짝 웃으면 꽃이 자라요!' : '카메라가 꺼져 있어요 — 아래 버튼을 누르고 있는 동안 웃는 표정으로 바뀌어요.'}</p>
+    ${S.camOn ? '' : '<div style="text-align:center;margin-bottom:12px"><button class="btn sun" id="holdSmile">😄 꾹 누르고 웃기</button></div>'}`;
+  const grow = new Array(F).fill(0), heads = area.querySelectorAll('.head'), stems = area.querySelectorAll('.stem');
+  let cur = 0, prevSim = S.sim;
+  if (!S.camOn) {
+    const h = $('#holdSmile'), on = () => { prevSim = S.sim; S.sim = 'joy'; }, off = () => { S.sim = prevSim === 'joy' ? 'calm' : prevSim; };
+    h.addEventListener('pointerdown', on); h.addEventListener('pointerup', off); h.addEventListener('pointerleave', off);
+    S.game.cleanup.push(() => { if (S.sim === 'joy') S.sim = prevSim === 'joy' ? 'calm' : prevSim; });
+  }
+  const tLimit = 60; let lastT = performance.now();
+  S.game.onFrame = () => {
+    const nowT = performance.now(), dt = Math.min(.1, (nowT - lastT) / 1000); lastT = nowT;
+    const smile = S.camOn && S.au ? Math.min(1, Math.max(0, S.au.mouthSmile * 1.6)) : S.probs[0];
+    $('#sm').style.width = (smile * 100) + '%';
+    if (smile > .45 && cur < F) {
+      grow[cur] = Math.min(1, grow[cur] + dt * (.15 + smile * .2)); // 활짝 웃으면 한 송이에 약 3초
+      stems[cur].style.height = (6 + grow[cur] * 120) + 'px';
+      heads[cur].textContent = grow[cur] < .4 ? '🌱' : grow[cur] < .9 ? '🌿' : '🌷';
+      heads[cur].style.fontSize = (16 + grow[cur] * 26) + 'px';
+      if (grow[cur] >= 1) { pop(880); cur++; }
+    }
+    const el = (performance.now() - S.game.t0) / 1000;
+    $('#gInfo').textContent = `${cur} / ${F}송이 · ${Math.max(0, Math.ceil(tLimit - el))}초`;
+    if (cur >= F) endGame(false, `꽃 ${F}송이 모두 피움`);
+    else if (el > tLimit) endGame(false, `꽃 ${cur}송이 피움`);
+  };
+}
+// 🌠 별똥별 잡기
+function gameStar(area) {
+  area.innerHTML = `<div class="sky" id="sky"></div>`;
+  const sky = $('#sky'), stars = []; let caught = 0, last = 0; const T = 30;
+  sky.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.star'); if (!el) return;
+    caught++; pop(700 + caught * 20); el.remove();
+  });
+  let lastT = performance.now();
+  S.game.onFrame = () => {
+    const now = performance.now(), el = (now - S.game.t0) / 1000, dt = Math.min(.1, (now - lastT) / 1000) * 60; lastT = now;
+    if (now - last > 650) {
+      last = now; const s = document.createElement('span'); s.className = 'star'; s.textContent = Math.random() < .2 ? '🌟' : '⭐';
+      s.style.left = (5 + Math.random() * 85) + '%'; s.style.top = '-36px'; s.dataset.y = -36; s.dataset.sp = 1.2 + Math.random() * 1.6;
+      sky.appendChild(s); stars.push(s);
+    }
+    for (const s of [...sky.querySelectorAll('.star')]) {
+      const y = +s.dataset.y + +s.dataset.sp * dt; s.dataset.y = y; s.style.top = y + 'px';
+      if (y > sky.clientHeight) s.remove();
+    }
+    $('#gInfo').textContent = `잡은 별 ${caught} · ${Math.max(0, Math.ceil(T - el))}초`;
+    if (el > T) endGame(false, `별 ${caught}개 잡음`);
+  };
+}
+
+/* =========================================================
+   10. 감정 맞춤 뽑기 (추천 3 + 생성 2)
+   ========================================================= */
+const TOOLS = [
+  { k: 'music', icon: '🎧', name: '지금 BGM', ask: s => `지금 내 감정(${s.emo.name}, ${s.q.name})에 어울리는 노래 3곡을 추천해줘. 한국 노래 2곡, 외국 노래 1곡. "가수 - 제목: 한 줄 이유" 형식으로만.` },
+  { k: 'snack', icon: '🍙', name: '기분 간식', ask: s => `${s.q.name} 상태인 대학생이 편의점이나 학교 근처에서 바로 먹을 수 있는 기분 전환 간식 2가지를 추천해줘. 각각 한 줄 이유.` },
+  { k: 'color', icon: '🎨', name: '오늘의 색', ask: s => `${s.q.name} 상태에 도움이 되는 컬러 테라피 색 하나를 골라줘. 첫 줄에 "#RRGGBB 색이름", 둘째 줄에 이유 한 문장.` },
+  { k: 'rx',    icon: '💊', name: '한 줄 처방', ask: s => `${s.q.name} 상태인 나에게 주는 다정한 마음 처방전을 써줘. "처방:" 한 줄과 "복용법:" 한 줄. 짧고 재치 있게.` },
+  { k: 'diary', icon: '📓', name: '감정 일기', ask: s => `아래 오늘 기록으로 1인칭 감정 일기를 4문장으로 써줘.\n${diaryFacts()}` },
+];
+const OFF_TOOL = {
+  music: { hiPos: '신나는 여름 팝처럼 템포 빠른 곡 (120bpm 이상)', hiNeg: '빗소리 섞인 로파이 비트 (70bpm 안팎)', loNeg: '잔잔한 어쿠스틱 기타 곡', loPos: '피아노 앰비언트', mid: '가벼운 시티팝' },
+  snack: { hiPos: '과일 요거트 — 좋은 기분에 상큼함 더하기', hiNeg: '따뜻한 캐모마일 차 + 바나나 — 긴장 풀기', loNeg: '따뜻한 컵라면 대신 군고구마·초코우유 — 달달한 위로', loPos: '견과류 한 줌 — 차분함 유지', mid: '삼각김밥 + 보리차' },
+  color: { hiPos: ['#FFC23C', '써니 옐로', '좋은 에너지를 오래 붙잡아 줘요.'], hiNeg: ['#7FC8A9', '세이지 민트', '들뜬 마음을 차분하게 가라앉혀요.'], loNeg: ['#FFA36C', '살구 오렌지', '처진 마음에 온기를 더해요.'], loPos: ['#9B8CFF', '라일락', '편안함 속에 작은 설렘을 더해요.'], mid: ['#FF8FB1', '체리 핑크', '무덤덤한 하루에 생기를 줘요.'] },
+  rx: { hiPos: '처방: 지금 기분 스크린샷 찍어 두기\n복용법: 힘든 날 꺼내 보기', hiNeg: '처방: 4-7-8 호흡 3세트\n복용법: 화가 머리끝까지 올 때 즉시', loNeg: '처방: 오늘 할 일 하나 지우기\n복용법: 이불 속에서 죄책감 없이', loPos: '처방: 5분 산책\n복용법: 노래 한 곡 길이만큼', mid: '처방: 물 한 컵\n복용법: 지금 바로, 천천히' },
+};
+function diaryFacts() {
+  const tl = S.timeline, n = tl.length || 1;
+  const av = tl.reduce((s, p) => s + p.v, 0) / n, aa = tl.reduce((s, p) => s + p.a, 0) / n;
+  const cnt = {}; tl.forEach(p => cnt[p.emo] = (cnt[p.emo] || 0) + 1);
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => EMO.find(e => e.k === k).name);
+  return `- 머문 시간: 약 ${Math.round(nowSec() / 60)}분\n- 많이 보인 표정: ${top.join(', ') || '평온'}\n- 평균 Valence ${fmt(av)}, Arousal ${fmt(aa)}\n- 대화 ${S.chat.filter(c => c.role === 'user').length}번, 미니게임 ${S.gamesPlayed}판${S.lastGame ? ` (마지막: ${S.lastGame.name}, Valence ${fmt(S.lastGame.before.v)} → ${fmt(S.lastGame.after.v)})` : ''}`;
+}
+function applyColor(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+  document.documentElement.style.setProperty('--accent', hex); // 강조색만 바꿔 화면 일관성 유지
+}
+async function runTool(k) {
+  const t = TOOLS.find(x => x.k === k), s = snapshot(''), out = $('#toolOut'), q = s.q.k;
+  out.innerHTML = `<h3>${t.icon} ${t.name}</h3>만드는 중…`;
+  const sys = `너는 '표정 오락실'의 추천 도우미다. 사용자의 현재 감정: ${s.emo.name}, Valence ${fmt(s.v)}, Arousal ${fmt(s.a)} (${s.q.name}). 한국어로 짧게 답하라. 머리말 없이 바로 본문만.`;
+  let text, off = false;
+  try { text = await gemini(sys, [{ role: 'user', parts: [{ text: t.ask(s) }] }], 300); }
+  catch (e) {
+    off = true;
+    if (k === 'color') { const [h, n, w] = OFF_TOOL.color[q]; text = `${h} ${n}\n${w}`; }
+    else if (k === 'diary') text = offlineDiary();
+    else text = OFF_TOOL[k][q];
+    if (e.message !== 'NO_KEY') text += `\n\n(Gemini 오류로 기본 카드를 보여 드려요: ${e.message})`;
+  }
+  let head = '';
+  if (k === 'color') { const m = text.match(/#[0-9a-fA-F]{6}/); if (m) { applyColor(m[0]); head = `<span class="swatch" style="background:${m[0]}"></span>`; } }
+  out.innerHTML = `<h3>${t.icon} ${t.name}${off ? ' <small style="font-family:Gowun Dodum;font-size:12px;color:var(--muted)">기본 카드</small>' : ''}</h3>${head}${esc(text)}`;
+}
+function offlineDiary() {
+  const tl = S.timeline, n = tl.length || 1, av = tl.reduce((s, p) => s + p.v, 0) / n;
+  return `오늘은 표정 오락실에 들러 잠깐 쉬어 갔다. 처음엔 ${quadrant(tl[0] ? tl[0].v : 0, tl[0] ? tl[0].a : 0).name} 쪽이었는데, ${S.gamesPlayed ? `미니게임을 ${S.gamesPlayed}판 하고 나서` : '이야기를 나누면서'} 지금은 ${quadrant().name} 쪽에 와 있다. 평균 기분 점수(Valence)는 ${fmt(av)} 정도였다. 내일은 조금 더 가벼운 마음이면 좋겠다.`;
+}
+
+/* =========================================================
+   11. 타임라인
+   ========================================================= */
+const tc = document.getElementById('timeline');
+function drawTimeline() {
+  const dpr = window.devicePixelRatio || 1, W = tc.clientWidth || 600, H = tc.clientHeight || 240;
+  if (tc.width !== Math.round(W * dpr)) { tc.width = Math.round(W * dpr); tc.height = Math.round(H * dpr); }
+  const c = tc.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const pl = 34, pr = 10, pt = 14, pb = 24, tl = S.timeline;
+  const t1 = Math.max(60, tl.length ? tl[tl.length - 1].t : 0), t0 = Math.max(0, t1 - 300);
+  const X = t => pl + (t - t0) / (t1 - t0) * (W - pl - pr), Y = v => pt + (1 - (v + 1) / 2) * (H - pt - pb);
+  c.font = '11px sans-serif'; c.fillStyle = '#8a839c'; c.strokeStyle = '#ece6d8'; c.lineWidth = 1;
+  for (const v of [-1, -.5, 0, .5, 1]) { c.beginPath(); c.moveTo(pl, Y(v)); c.lineTo(W - pr, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(v.toFixed(1), pl - 5, Y(v) + 4); }
+  c.textAlign = 'center';
+  for (let s = Math.ceil(t0 / 30) * 30; s <= t1; s += 30) c.fillText(s >= 60 ? `${Math.floor(s / 60)}분${s % 60 ? ' ' + s % 60 + '초' : ''}` : s + '초', X(s), H - 6);
+  c.strokeStyle = '#2b2340'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(pl, Y(0)); c.lineTo(W - pr, Y(0)); c.stroke();
+  const vis = tl.filter(p => p.t >= t0);
+  const line = (key, col, dash) => { c.strokeStyle = col; c.lineWidth = 3; c.setLineDash(dash); c.beginPath(); vis.forEach((p, i) => i ? c.lineTo(X(p.t), Y(p[key])) : c.moveTo(X(p.t), Y(p[key]))); c.stroke(); c.setLineDash([]); };
+  line('a', '#9b8cff', [6, 5]); line('v', '#ff6b4a', []);
+  c.font = '15px sans-serif';
+  S.events.filter(e => e.t >= t0).forEach(e => {
+    c.strokeStyle = 'rgba(43,35,64,.25)'; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(X(e.t), pt); c.lineTo(X(e.t), H - pb); c.stroke(); c.setLineDash([]);
+    c.fillText(e.kind === 'chat' ? '💬' : e.label, X(e.t), pt + 12);
+  });
+}
+function updateStats() {
+  const tl = S.timeline, n = tl.length || 1, av = tl.reduce((s, p) => s + p.v, 0) / n;
+  const first = tl.slice(0, 5), lastp = tl.slice(-5), m = x => x.length ? x.reduce((s, p) => s + p.v, 0) / x.length : 0;
+  $('#stats').innerHTML = `<div>머문 시간<b>${Math.floor(nowSec() / 60)}분 ${Math.floor(nowSec() % 60)}초</b></div><div>평균 Valence<b>${fmt(av)}</b></div><div>처음 → 지금<b>${fmt(m(lastp) - m(first))}</b></div><div>대화 · 게임<b>${S.chat.filter(c => c.role === 'user').length} · ${S.gamesPlayed}</b></div>`;
+}
+function exportCSV() {
+  const rows = [['초', 'valence', 'arousal', '우세감정'], ...S.timeline.map(p => [p.t.toFixed(0), p.v.toFixed(3), p.a.toFixed(3), EMO.find(e => e.k === p.emo).name])];
+  const ev = S.events.map(e => `# ${e.t.toFixed(0)}초 ${e.kind === 'chat' ? '메시지' : '게임 ' + e.label}`);
+  const blob = new Blob(['﻿' + rows.map(r => r.join(',')).join('\n') + '\n' + ev.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mood-arcade-log.csv'; a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* =========================================================
+   12. 이벤트 연결
+   ========================================================= */
+$('#camBtn').onclick = startCamera;
+$('#stopBtn').onclick = stopCamera;
+$('#calBtn').onclick = startCalibration;
+$('#presets').onclick = e => { const b = e.target.closest('button'); if (!b || S.camOn) return; S.sim = b.dataset.k; renderPresets(); };
+$('#games').onclick = e => { const b = e.target.closest('.gbtn'); if (b) startGame(b.dataset.g); };
+$('#tools').innerHTML = TOOLS.map(t => `<button type="button" data-t="${t.k}"><span>${t.icon}</span>${t.name}</button>`).join('');
+$('#tools').onclick = e => { const b = e.target.closest('button'); if (b) runTool(b.dataset.t); };
+$('#sendForm').onsubmit = e => { e.preventDefault(); const i = $('#msgInput'); sendChat(i.value); i.value = ''; };
+$('#quick').onclick = e => { const b = e.target.closest('button'); if (b) sendChat(b.textContent); };
+$('#promptBox').addEventListener('toggle', () => { $('#promptView').textContent = buildSystemPrompt(S.lastSnapshot || snapshot('')); });
+$('#saveKey').onclick = () => {
+  const k = $('#apiKey').value.trim();
+  try {
+    sessionStorage.removeItem('ma_key'); localStorage.removeItem('ma_key');
+    if (k) ($('#remember').checked ? localStorage : sessionStorage).setItem('ma_key', k);
+  } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+  $('#apiKey').value = ''; setKeyState();
+};
+$('#model').onchange = setKeyState;
+$('#csvBtn').onclick = exportCSV;
+$('#resetBtn').onclick = () => { S.timeline = []; S.events = []; S.t0 = performance.now(); S.gamesPlayed = 0; S.lastGame = null; drawTimeline(); updateStats(); };
+window.addEventListener('resize', drawTimeline);
+setInterval(updateStats, 1000);
+
+renderPresets(); renderGames(); setKeyState(); updateStats();
+addMsg('ai', '어서 오세요, 표정 오락실이에요 🦆 카메라를 켜거나 아래 시뮬레이션으로 기분을 골라 보세요. 오늘 어땠는지 편하게 말해 주시면, 표정과 말을 같이 보고 대답할게요.\n(저는 기분 전환을 돕는 도구라서 전문 상담을 대신할 수는 없어요.)', '<span class="mode">안내</span><br>');
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
