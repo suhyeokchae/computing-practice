@@ -1070,37 +1070,45 @@ const AU_SRC = {
   AU1: 'browInnerUp', AU2: 'browOuterUp', AU4: 'browDown', AU5: 'eyeWide', AU6: 'cheekSquint', AU7: 'eyeSquint',
   AU9: 'noseSneer', AU10: 'mouthUpperUp', AU12: 'mouthSmile', AU15: 'mouthFrown', AU17: 'mouthShrugLower',
   AU20: 'mouthStretch', AU23: 'mouthPress', AU26: 'jawOpen',
+  AU28: 'mouthRollLower', AU43: 'blink', // 아랫입술 말아 넣기(울먹임), 눈꺼풀 처짐(슬플 때 눈이 반쯤 내려감)
 };
+const PROFILE_VER = 2; // 엔진이 바뀌면 예전 학습값은 다시 학습
 const AU_KEYS = Object.keys(AU_SRC);
-const SINGLE = new Set(['browInnerUp', 'jawOpen', 'mouthShrugLower']); // 좌우 구분 없는 값
+const SINGLE = new Set(['browInnerUp', 'jawOpen', 'mouthShrugLower', 'blink']); // 좌우 구분 없는 값
 // 사람이 표정을 '분명히' 지었을 때의 대략적인 변화 폭 (이 값이면 AU 강도 1.0)
+// (MediaPipe는 입꼬리 내림·눈 크게·입 옆으로 당김 값이 실제 얼굴에서 작게 나와서 그만큼 폭을 좁게 잡음)
 const SCALE = {
-  browInnerUp: .5, browOuterUp: .5, browDown: .45, eyeWide: .4, cheekSquint: .4, eyeSquint: .5, noseSneer: .35,
-  mouthUpperUp: .4, mouthSmile: .7, mouthFrown: .25, mouthShrugLower: .4, mouthStretch: .3, mouthPress: .4, jawOpen: .5,
+  browInnerUp: .35, browOuterUp: .5, browDown: .45, eyeWide: .25, cheekSquint: .4, eyeSquint: .5, noseSneer: .35,
+  mouthUpperUp: .4, mouthSmile: .7, mouthFrown: .12, mouthShrugLower: .3, mouthStretch: .18, mouthPress: .4, jawOpen: .5,
+  mouthRollLower: .3, blink: .35,
 };
-const K_SOFT = 14, CALM_LOGIT = .2;
+const K_SOFT = 14, CALM_LOGIT = .18;
 function bsMap(cats) { const m = {}; for (const c of cats) m[c.categoryName] = c.score; return m; }
 function rawFeat(b) {
   const g = k => b[k] || 0, f = {};
   for (const src of Object.values(AU_SRC)) f[src] = SINGLE.has(src) ? g(src) : (g(src + 'Left') + g(src + 'Right')) / 2;
-  f.blink = (g('eyeBlinkLeft') + g('eyeBlinkRight')) / 2;
+  f.blink = Math.min(.6, (g('eyeBlinkLeft') + g('eyeBlinkRight')) / 2); // 완전히 감는 깜빡임은 0.6에서 자름
   return f;
 }
 function toAU(f, base) {
   const u = {};
-  for (const [a, src] of Object.entries(AU_SRC)) u[a] = Math.max(0, Math.min(1.2, (f[src] - (base ? base[src] : 0)) / SCALE[src]));
+  for (const [a, src] of Object.entries(AU_SRC)) u[a] = Math.max(0, Math.min(1.2, ((f[src] || 0) - (base && base[src] != null ? base[src] : 0)) / SCALE[src]));
   return u;
 }
 const mn = (a, b) => Math.min(a, b), cap = x => Math.min(1, x);
 // EMFACS(Ekman & Friesen) 대표 조합을 반영한 규칙 점수 — 한 근육만이 아니라 '같이 움직이는 근육'에 가산점
 function ruleScores(u) {
   const notSmile = 1 - .85 * cap(u.AU12);
+  const drop = u.AU15 + u.AU17 + .7 * u.AU43 + .5 * u.AU28;  // 처진 입·턱·눈꺼풀 = 슬픔 단서
+  const tense = u.AU20 + u.AU5 + .5 * u.AU23;                 // 당긴 입·크게 뜬 눈·꽉 다문 입 = 불안 단서
   return [
     .65 * u.AU12 + .3 * u.AU6 + .25 * mn(u.AU12, u.AU6),                                                         // 기쁨: AU6+12 (뒤센 미소)
-    (.4 * u.AU15 + .3 * u.AU1 + .15 * u.AU17 + .1 * u.AU4 + .25 * mn(u.AU1, u.AU15 + u.AU17)) * notSmile,         // 슬픔: AU1+4+15(+17)
-    (.25 * u.AU1 + .3 * u.AU2 + .3 * u.AU5 + .3 * u.AU26 + .15 * mn(u.AU1 + u.AU2, u.AU5 + u.AU26)) * (1 - .6 * cap(u.AU4)), // 놀람: AU1+2+5+26
-    (.45 * u.AU4 + .2 * u.AU7 + .2 * u.AU23 + .15 * u.AU9 + .1 * u.AU10 + .2 * mn(u.AU4, u.AU7 + u.AU23 + u.AU9)) * notSmile * (1 - .5 * cap(u.AU1)), // 분노: AU4+5/7+23 (+9·10 혐오)
-    (.3 * u.AU1 + .3 * u.AU20 + .25 * u.AU5 + .3 * mn(u.AU1, u.AU4) + .1 * u.AU2 + .25 * mn(u.AU1, u.AU20 + u.AU5)) * notSmile, // 불안·공포: AU1+2+4+5+20
+    (.3 * u.AU15 + .3 * u.AU1 + .2 * u.AU17 + .15 * u.AU43 + .1 * u.AU28 + .1 * u.AU4 + .35 * mn(u.AU1 + .5 * u.AU4, drop))
+      * notSmile * (1 - .5 * cap(u.AU5)) * (1 - .4 * cap(u.AU26)) * (1 - .3 * cap(u.AU20)),                       // 슬픔: AU1+4+15+17 (+눈꺼풀 처짐) · 눈을 크게 뜨거나 입을 벌리면 감점
+    (.25 * u.AU1 + .3 * u.AU2 + .3 * u.AU5 + .3 * u.AU26 + .15 * mn(u.AU1 + u.AU2, u.AU5 + u.AU26)) * (1 - .6 * cap(u.AU4)) * (1 - .4 * cap(u.AU20)), // 놀람: AU1+2+5+26
+    (.45 * u.AU4 + .2 * u.AU7 + .2 * u.AU23 + .15 * u.AU9 + .1 * u.AU10 + .2 * mn(u.AU4, u.AU7 + u.AU23 + u.AU9)) * notSmile * (1 - .8 * cap(u.AU1)), // 분노: AU4+7+23 (+9·10) · 눈썹 안쪽이 올라가면(슬픔·불안) 크게 감점
+    (.25 * u.AU1 + .3 * u.AU20 + .3 * u.AU5 + .3 * mn(u.AU1, u.AU4) + .1 * u.AU2 + .1 * u.AU23 + .3 * mn(u.AU1 + u.AU4, tense))
+      * notSmile * (1 - .4 * cap(u.AU43)) * (1 - .3 * cap(u.AU15 + u.AU17)),                                      // 불안·걱정: AU1+4 (찌푸리며 올린 눈썹) + AU5·20·23 · 눈꺼풀이 처지면 감점
   ];
 }
 // 내 표정 학습 프로필과의 유사도 (코사인 유사도 × 세기)
@@ -1472,7 +1480,7 @@ function endGuide(done, err) {
       const u = toAU(G.feats[e.k], base), v = AU_KEYS.map(a => u[a]);
       if (Math.hypot(...v) < .25) { weak.push(e.name); protos[e.k] = null; } else protos[e.k] = v;
     });
-    S.profile = { base, protos, at: Date.now() }; S.base = base;
+    S.profile = { ver: PROFILE_VER, base, protos, at: Date.now() }; S.base = base; S.profileOld = false;
     try { localStorage.setItem('ma_profile', JSON.stringify(S.profile)); } catch (_) {}
     renderProf();
     out.innerHTML = `<div class="cardhead"><h2>🧑‍🏫 내 표정 학습 완료</h2><small>이제 규칙(FACS) 점수와 내 표정 학습값을 함께 써서 판단해요.</small></div>
@@ -1488,7 +1496,7 @@ function endGuide(done, err) {
   }
 }
 const AU_NAME = { AU1: '눈썹안쪽↑', AU2: '눈썹바깥↑', AU4: '미간', AU5: '눈크게', AU6: '볼↑', AU7: '눈가긴장', AU9: '코찡긋', AU10: '윗입술↑',
-  AU12: '입꼬리↑', AU15: '입꼬리↓', AU17: '턱근육', AU20: '입옆당김', AU23: '입술꽉', AU26: '입벌림' };
+  AU12: '입꼬리↑', AU15: '입꼬리↓', AU17: '턱근육', AU20: '입옆당김', AU23: '입술꽉', AU26: '입벌림' , AU28: '아랫입술 말기', AU43: '눈꺼풀 처짐' };
 function testSummary(r) {
   const n = r.results.length, ok = r.results.filter(x => x.ok).length;
   const hit = r.results.reduce((s, x) => s + x.hit, 0) / n;
@@ -1532,10 +1540,10 @@ function renderProf() {
   const el = $('#profLine');
   el.innerHTML = S.profile
     ? `🧑‍🏫 <b>내 표정 학습됨</b> (${new Date(S.profile.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}) · 규칙 점수와 학습값을 함께 써요 <button class="linkbtn" type="button" data-g2="forget">학습 지우기</button>`
-    : '🧑‍🏫 <b>내 표정 학습</b>(30초)을 하면 내 얼굴에 맞춰 더 정확해져요. 영상은 저장하지 않고 표정 수치 평균만 이 기기에 남아요.';
+    : (S.profileOld ? '🔄 <b>인식 엔진이 개선되어 예전 학습값을 지웠어요.</b> ' : '') + '🧑‍🏫 <b>내 표정 학습</b>(30초)을 하면 내 얼굴에 맞춰 더 정확해져요. 영상은 저장하지 않고 표정 수치 평균만 이 기기에 남아요.';
 }
 function loadProfile() {
-  try { const p = JSON.parse(localStorage.getItem('ma_profile') || 'null'); if (p && p.base && p.protos) S.profile = p; } catch (_) {}
+  try { const p = JSON.parse(localStorage.getItem('ma_profile') || 'null'); if (p && p.base && p.protos) { if (p.ver === PROFILE_VER) S.profile = p; else { localStorage.removeItem('ma_profile'); S.profileOld = true; } } } catch (_) {}
   try { S.tests = JSON.parse(localStorage.getItem('ma_tests') || '[]'); } catch (_) { S.tests = []; }
 }
 async function guideAction(act) {
