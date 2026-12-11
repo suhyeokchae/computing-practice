@@ -324,6 +324,38 @@ body{transition:background-color .4s}
 /* 게임 */
 body[data-sub=game] .rechero{background:linear-gradient(135deg,#ffffff 0%,#effbf8 100%)}
 /* 고급 (남청색 + 금빛) */
+/* 평균 감정 분석 */
+.segs{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.segs button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
+.segs button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.avgtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.avgtop .ae{font-size:48px;line-height:1}
+.avgtop b{font-size:24px}
+.avgtop small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.avgtop .qt{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}
+.avgtop .qt b{display:block;font-size:15px;color:var(--ink)}
+.avgbar{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:16px 0 8px;background:var(--soft)}
+.avgbar i{display:block;height:100%;transition:width .4s}
+.avgleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink2)}
+.avgleg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+.avgstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.avgstats div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:12px;color:var(--muted)}
+.avgstats b{display:block;font-size:15px;color:var(--ink);margin-top:3px}
+.avgsum{margin:12px 0 0;font-size:14px;line-height:1.65;color:var(--ink2)}
+.avgempty{color:var(--muted);font-size:14px;line-height:1.6;padding:6px 0}
+@media (max-width:560px){.avgstats{grid-template-columns:repeat(2,1fr)}}
+/* 평균 감정에 따라 상자 색이 천천히 바뀜 (@property로 색 자체를 부드럽게 전환) */
+@property --t1{syntax:'<color>';inherits:true;initial-value:rgba(0,0,0,0)}
+@property --t2{syntax:'<color>';inherits:true;initial-value:rgba(0,0,0,0)}
+@property --tg{syntax:'<color>';inherits:true;initial-value:rgba(212,175,55,.16)}
+#avgCard{position:relative;overflow:hidden;transition:--t1 3s ease,--t2 3s ease,--tg 3s ease}
+#avgCard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:radial-gradient(150% 120% at 0% 0%,var(--t1),transparent 78%),radial-gradient(110% 90% at 100% 100%,var(--t2),transparent 70%)}
+#avgCard>*{position:relative;z-index:1}
+body[data-theme=lux] #avgCard{box-shadow:0 0 0 1px rgba(212,175,55,.08),0 0 34px var(--tg),0 14px 34px rgba(0,0,0,.4)}
+.avgcolor{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.avgcolor i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);transition:background 3s,box-shadow 3s}
+@media (prefers-reduced-motion:reduce){#avgCard{transition:none}}
 body[data-theme=lux]{
   --bg:#0a0f24;--card:#131b3a;--line:rgba(212,175,55,.32);--soft:#1b2550;--ink:#f4efe2;--ink2:#cfcae0;--muted:#959abf;--gold:#d4af37;
   color-scheme:dark;
@@ -827,7 +859,11 @@ body[data-theme=park][data-sub=movie] .mvwhere.nf{background:#ffe0e2;color:#d10a
             </div>
           </div>
         </div>
-        <button class="gocta" id="goGame" type="button"><span class="gi" id="faceRecIcon">🌠</span><div><small>지금 표정에 맞는 게임</small><b id="faceRec">별똥별 잡기</b></div><span class="arr">게임하러 가기 →</span></button>
+        <div class="card" id="avgCard">
+          <div class="cardhead row"><div><h2>평균 감정 분석</h2><small id="avgSub">1초마다 기록한 표정을 모아 평균을 내요</small></div>
+            <div class="segs" id="avgWin" role="group" aria-label="분석 구간"><button type="button" data-w="60" aria-pressed="false">1분</button><button type="button" data-w="300" aria-pressed="false">5분</button><button type="button" data-w="0" aria-pressed="true">전체</button></div></div>
+          <div id="avgBody" aria-live="polite"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1144,6 +1180,57 @@ function recentAvg(sec = 3) {
   return { v: xs.reduce((s, p) => s + p.v, 0) / xs.length, a: xs.reduce((s, p) => s + p.a, 0) / xs.length };
 }
 
+/* 평균 감정 분석: 1초마다 쌓인 기록(S.timeline)으로 구간 평균을 냄 */
+S.avgWin = 0; // 0 = 전체, 60 = 1분, 300 = 5분
+// 평균 감정별 상자 색: 평온=따스한 살구, 기쁨=귤색, 슬픔=파랑, 분노=빨강, 놀람=보라, 불안=분홍보라
+const TINT = { calm: ['#ffc58f', '따스한 살구색'], joy: ['#ff7a00', '귤색'], sad: ['#3f7dff', '파란색'], angry: ['#ff3030', '빨간색'], surprise: ['#b36bff', '보라색'], anxious: ['#e46fb6', '분홍보라색'] };
+function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a.toFixed(3)})`; }
+function tintAvg(top, second) {
+  const el = document.getElementById('avgCard'); if (!el) return;
+  if (!top) { el.style.setProperty('--t1', 'rgba(0,0,0,0)'); el.style.setProperty('--t2', 'rgba(0,0,0,0)'); el.style.setProperty('--tg', 'rgba(212,175,55,.16)'); return; }
+  const c1 = TINT[top.e.k][0], c2 = TINT[second.e.k][0];
+  el.style.setProperty('--t1', hexA(c1, .3 + .4 * top.p));                         // 많이 보일수록 진해짐
+  el.style.setProperty('--t2', hexA(second.p >= .1 ? c2 : c1, second.p >= .1 ? .15 + .45 * second.p : .2 + .2 * top.p));
+  el.style.setProperty('--tg', hexA(c1, .35 + .45 * top.p));
+}
+function renderAvg() {
+  const box = document.getElementById('avgBody'); if (!box || !box.offsetParent) return;
+  const t = nowSec(), xs = S.avgWin ? S.timeline.filter(p => p.t >= t - S.avgWin) : S.timeline, n = xs.length;
+  const label = S.avgWin ? `최근 ${S.avgWin / 60}분` : '들어온 뒤 전체';
+  if (n < 3) { setText('#avgSub', `${label} · 기록 ${n}초`); tintAvg(null); box.innerHTML = '<div class="avgempty">아직 기록이 적어요. 카메라를 켜 두면 1초마다 표정을 기록해서 몇 초 뒤부터 평균 감정을 알려 드려요.</div>'; return; }
+  const cnt = {}; xs.forEach(p => cnt[p.emo] = (cnt[p.emo] || 0) + 1);
+  const share = EMO.map(e => ({ e, p: (cnt[e.k] || 0) / n })).sort((a, b) => b.p - a.p);
+  const top = share[0], second = share[1];
+  const mean = f => xs.reduce((s, p) => s + f(p), 0) / n;
+  const av = mean(p => p.v), aa = mean(p => p.a);
+  const sd = Math.sqrt(mean(p => (p.v - av) ** 2));
+  const q = quadrant(av, aa);
+  const stab = sd < .15 ? '안정적' : sd < .3 ? '조금 출렁임' : '오르락내리락';
+  let trend = '—', trendTxt = '';
+  if (n >= 10) {
+    const k = Math.max(3, Math.floor(n / 3)), f = xs.slice(0, k), l = xs.slice(-k);
+    const d = l.reduce((s, p) => s + p.v, 0) / k - f.reduce((s, p) => s + p.v, 0) / k;
+    trend = d > .1 ? '↗ 밝아짐' : d < -.1 ? '↘ 가라앉음' : '→ 비슷함';
+    trendTxt = d > .1 ? ' 처음보다 표정이 점점 밝아지고 있어요.' : d < -.1 ? ' 처음보다 조금 가라앉았어요. 잠깐 쉬어 가도 좋아요.' : '';
+  }
+  tintAvg(top, second);
+  const mm = Math.floor(n / 60), ss = n % 60, dur = mm ? `${mm}분 ${ss}초` : `${ss}초`;
+  setText('#avgSub', `${label} · 기록 ${dur} 기준`);
+  box.innerHTML = `<div class="avgtop"><span class="ae">${top.e.emoji}</span><div><small>평균적으로 가장 많이 보인 표정</small><b>${top.e.name}</b> <small style="display:inline">기록의 ${Math.round(top.p * 100)}%</small></div>
+      <div class="qt">평균 좌표가 있는 칸<b>${q.name}</b></div></div>
+    <div class="avgbar" role="img" aria-label="감정별 시간 비율">${share.filter(x => x.p > 0).map(x => `<i style="width:${(x.p * 100).toFixed(1)}%;background:${x.e.color}" title="${x.e.name} ${Math.round(x.p * 100)}%"></i>`).join('')}</div>
+    <div class="avgleg">${share.filter(x => x.p > 0).map(x => `<span style="--c:${x.e.color}">${x.e.emoji} ${x.e.name} ${Math.round(x.p * 100)}%</span>`).join('')}</div>
+    <div class="avgstats"><div>평균 Valence<b>${fmt(av)}</b></div><div>평균 Arousal<b>${fmt(aa)}</b></div><div>기분 변화<b>${stab}</b></div><div>흐름<b>${trend}</b></div></div>
+    <p class="avgsum">${S.avgWin ? `최근 ${S.avgWin / 60}분 동안` : '들어온 뒤로'} 주로 <b>${top.e.name}</b>${second.p >= .15 ? `${(top.e.name.charCodeAt(top.e.name.length - 1) - 0xAC00) % 28 ? '과' : '와'} <b>${second.e.name}</b>` : ''} 표정이었고, 평균적으로는 <b>${q.name}</b> 쪽이에요. ${q.desc}에 가까워요.${trendTxt}</p>
+    <div class="avgcolor"><i style="--c:${TINT[top.e.k][0]}"></i>상자 색은 평균 감정을 따라 천천히 바뀌어요 · 지금은 <b>${TINT[top.e.k][1]}</b> (${top.e.name})</div>`;
+}
+document.getElementById('avgWin').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-w]'); if (!b) return;
+  S.avgWin = +b.dataset.w;
+  document.querySelectorAll('#avgWin button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderAvg();
+});
+
 /* =========================================================
    3. 카메라 + MediaPipe
    ========================================================= */
@@ -1303,7 +1390,7 @@ function tick(now) {
     S.a = Math.max(-1, Math.min(1, S.probs.reduce((s, p, i) => s + p * EMO[i].a, 0)));
   }
   if (now - S.fpsT > 1000) { S.fps = S.frames; S.frames = 0; S.fpsT = now; $('#fpsTag').textContent = S.fps + ' FPS'; }
-  if (now - S.lastSample > 1000) { S.lastSample = now; S.timeline.push({ t: nowSec(), v: S.v, a: S.a, emo: EMO[domIdx()].k }); if (S.timeline.length > 1800) S.timeline.shift(); drawTimeline(); if (S.timeline.length % 5 === 0) saveLog(); }
+  if (now - S.lastSample > 1000) { S.lastSample = now; S.timeline.push({ t: nowSec(), v: S.v, a: S.a, emo: EMO[domIdx()].k }); if (S.timeline.length > 1800) S.timeline.shift(); drawTimeline(); renderAvg(); if (S.timeline.length % 5 === 0) saveLog(); }
   if (now - S.lastUI > 100) { S.lastUI = now; updateUI(); }
   if (S.game && S.game.onFrame) S.game.onFrame();
   drawMinis();
@@ -1497,7 +1584,6 @@ function updateUI() {
   setText('#chatEmoji', e.emoji); setText('#chatName', e.name); setText('#chatPct', pct);
   // 표정에 맞는 게임 추천 (얼굴 탭 버튼 + 게임 탭 큰 카드)
   const rk = recommendedGame(), rg = GAMES.find(g => g.k === rk), q0 = quadrant();
-  setText('#faceRecIcon', rg.icon); setText('#faceRec', rg.name);
   setText('#recEmoji', e.emoji); setText('#recName', e.name); setText('#recQuad', q0.name);
   setText('#recWhy', REC_WHY[rk]); setText('#recPlay', `${rg.icon} ${rg.name} 시작하기`);
   $('#recPlay').dataset.g = rk;
@@ -2864,7 +2950,6 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-g2]'
 $('#presets').onclick = e => { const b = e.target.closest('button'); if (!b || S.camOn) return; S.sim = b.dataset.k; renderPresets(); };
 $('#games').onclick = e => { const b = e.target.closest('.gbtn'); if (b) startGame(b.dataset.g); };
 $('#recPlay').onclick = e => startGame(e.currentTarget.dataset.g || recommendedGame());
-$('#goGame').onclick = () => showTab('game');
 $('#stage').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   if (b.dataset.act === 'again') startGame(b.dataset.g);
@@ -2888,6 +2973,7 @@ function showTab(name, keepScroll) {
   drawRussell();
   if (name !== 'game' && S.game) showGameHome(); // 다른 탭으로 가면 하던 게임은 정리
   if (name === 'log') { drawTimeline(); updateStats(); }
+  if (name === 'face') renderAvg();
   if (name === 'music') renderMusic(false);
   if (name === 'movie') renderMovies();
   if (name === 'chat') { const l = $('#chatlog'); l.scrollTop = l.scrollHeight; }
@@ -2950,7 +3036,7 @@ document.addEventListener('click', e => {
   bgmStart(s);
 });
 $('#csvBtn').onclick = exportCSV;
-$('#resetBtn').onclick = () => { S.timeline = []; S.events = []; S.t0 = performance.now(); S.gamesPlayed = 0; S.lastGame = null; S.prevChats = 0; try { sessionStorage.removeItem(LOG_KEY); } catch (_) {} setText('#logNote', ''); drawTimeline(); updateStats(); };
+$('#resetBtn').onclick = () => { S.timeline = []; S.events = []; S.t0 = performance.now(); S.gamesPlayed = 0; S.lastGame = null; S.prevChats = 0; try { sessionStorage.removeItem(LOG_KEY); } catch (_) {} setText('#logNote', ''); drawTimeline(); updateStats(); renderAvg(); };
 window.addEventListener('pagehide', saveLog);
 window.addEventListener('resize', drawTimeline);
 setInterval(updateStats, 1000);
